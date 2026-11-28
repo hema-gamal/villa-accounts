@@ -14394,6 +14394,8 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     mExcluded: {},
     fathyExcluded: {},
     fathySettled: {},
+    fathyExtras: [],
+    fathyExtrasSettled: {},
     extrasSettled: {},
     collectedPrev: {},
     openingSettled: false,
@@ -14675,6 +14677,11 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
       if (d.settled) fathySettledSum += d.amount;
     });
     const fathyPaid = sum(eff(seed.fathyPayments, "fp"), 1) + sum(logs.fathyPays, 1) + fathySettledSum;
+    let fathyExtrasTotal = 0;
+    (logs.fathyExtras || []).forEach((r, i) => {
+      if ((logs.fathyExtrasSettled || {})["fe" + i]) return;
+      fathyExtrasTotal += Number(r[2]) || 0;
+    });
     const mohamedPaid = sum(logs.mPays, 1);
     const flashSpent = sum(eff(seed.flashPurchases, "fb"), 2) + sum(logs.flashBuys, 2);
     const flashBoughtPieces = sum(logs.flashBuys, 1);
@@ -14702,7 +14709,8 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
       flashStock: seed.flashOpening.pieces + flashBoughtPieces - flashUsedAfterOpening,
       fathyDue,
       fathyPaid,
-      fathyRemaining: fathyDue - fathyPaid,
+      fathyRemaining: fathyDue - fathyPaid + fathyExtrasTotal,
+      fathyExtrasTotal,
       fathyDays,
       fathyFreeDays,
       printDays,
@@ -14881,7 +14889,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
 
   // src/tab-accounts.tsx
   var MONTH_NAMES2 = ["\u064A\u0646\u0627\u064A\u0631", "\u0641\u0628\u0631\u0627\u064A\u0631", "\u0645\u0627\u0631\u0633", "\u0623\u0628\u0631\u064A\u0644", "\u0645\u0627\u064A\u0648", "\u064A\u0648\u0646\u064A\u0648", "\u064A\u0648\u0644\u064A\u0648", "\u0623\u063A\u0633\u0637\u0633", "\u0633\u0628\u062A\u0645\u0628\u0631", "\u0623\u0643\u062A\u0648\u0628\u0631", "\u0646\u0648\u0641\u0645\u0628\u0631", "\u062F\u064A\u0633\u0645\u0628\u0631"];
-  function MonthList({ rows, renderRow }) {
+  function MonthList({ rows, renderRow, sumOf }) {
     const groups = [];
     rows.forEach((r) => {
       const m = (r.date || "").slice(0, 7);
@@ -14895,7 +14903,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     const [open, setOpen] = useState(null);
     const effOpen = open === null ? defaultOpen : open;
     return /* @__PURE__ */ jsx(Fragment2, { children: groups.map((g) => {
-      const sum = g.items.reduce((acc, r) => acc + r.amount, 0);
+      const sum = g.items.reduce((acc, r) => acc + (sumOf ? sumOf(r) : r.amount), 0);
       const mi = parseInt(g.m.slice(5, 7), 10) - 1;
       const label = (MONTH_NAMES2[mi] || g.m) + " " + g.m.slice(0, 4);
       const isOpen = effOpen === g.m;
@@ -15051,7 +15059,49 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
         /* @__PURE__ */ jsxs(Group, { label: "\u062D\u0633\u0627\u0628 \u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A (\u0627\u0644\u0645\u0627\u0644\u0643)", heading: true, children: [
           /* @__PURE__ */ jsx(Kv, { label: "\u0631\u0633\u0648\u0645 \u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A (\u062D\u062C\u0648\u0632\u0627\u062A \u0627\u062A\u0635\u0648\u0651\u0631\u062A)", value: fmt(fig.fathyDue) + " \u062C.\u0645" }),
           /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0645\u062F\u0641\u0648\u0639 \u0644\u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A", value: fmt(fig.fathyPaid) + " \u062C.\u0645" }),
+          fig.fathyExtrasTotal > 0 && /* @__PURE__ */ jsx(Kv, { label: "\u0625\u062C\u0645\u0627\u0644\u064A \u0641\u0644\u0648\u0633 \u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A", value: fmt(fig.fathyExtrasTotal) + " \u062C.\u0645" }),
           /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0645\u062A\u0628\u0642\u064A \u0644\u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A", value: fmt(fig.fathyRemaining) + " \u062C.\u0645", red: fig.fathyRemaining > 0 })
+        ] }),
+        /* @__PURE__ */ jsxs(Group, { label: "\u0641\u0644\u0648\u0633 \u0644\u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A", children: [
+          /* @__PURE__ */ jsx(
+            MonthList,
+            {
+              rows: (logs.fathyExtras || []).map((r, i) => ({ key: "fe" + i, date: String(r[0]), amount: Number(r[2]) || 0, i, r })),
+              sumOf: (x) => (logs.fathyExtrasSettled || {})[x.key] ? 0 : x.amount,
+              renderRow: (x) => {
+                const list = logs.fathyExtras || [];
+                const done = !!(logs.fathyExtrasSettled || {})[x.key];
+                return /* @__PURE__ */ jsx(
+                  LogRow,
+                  {
+                    date: x.date,
+                    label: String(x.r[1] || ""),
+                    amount: x.amount,
+                    editable: true,
+                    noteLabel: "\u0627\u0644\u0628\u0646\u062F",
+                    settled: done,
+                    onToggleSettled: () => setLogs({ fathyExtrasSettled: { ...logs.fathyExtrasSettled || {}, [x.key]: !done } }),
+                    onSave: (v) => {
+                      const next = list.slice();
+                      next[x.i] = [v.date, v.note || String(x.r[1] || "\u0641\u0644\u0648\u0633"), v.amount];
+                      setLogs({ fathyExtras: next });
+                    },
+                    onDelete: () => {
+                      const st2 = logs.fathyExtrasSettled || {};
+                      const ns2 = {};
+                      list.forEach((_, k) => {
+                        if (k === x.i) return;
+                        if (st2["fe" + k]) ns2["fe" + (k > x.i ? k - 1 : k)] = true;
+                      });
+                      setLogs({ fathyExtras: list.filter((_, k) => k !== x.i), fathyExtrasSettled: ns2 });
+                    }
+                  },
+                  x.key
+                );
+              }
+            }
+          ),
+          /* @__PURE__ */ jsx(AddEntry, { title: "\uFF0B \u0633\u062C\u0651\u0644 \u0641\u0644\u0648\u0633 \u0644\u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A", noteLabel: "\u0627\u0644\u0628\u0646\u062F", onAdd: (v) => setLogs({ fathyExtras: (logs.fathyExtras || []).concat([[v.date, v.note || "\u0641\u0644\u0648\u0633", v.amount]]) }) })
         ] }),
         /* @__PURE__ */ jsxs(Group, { label: "\u0627\u0644\u062F\u0641\u0639\u0627\u062A", children: [
           /* @__PURE__ */ jsxs("ul", { className: "vs-log", children: [
