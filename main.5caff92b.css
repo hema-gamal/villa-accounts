@@ -770,3 +770,12 @@ button.vs-badge-btn:active {
   border-radius: 50%;
   background: var(--vs-red);
 }
+.vs-log-act.vs-log-wa {
+  color: #1da851;
+}
+.vs-root[data-theme=dark] .vs-log-act.vs-log-wa {
+  color: #3ee06f;
+}
+.vs-log-act.vs-log-collect {
+  color: var(--vs-teal, #0f766e);
+}

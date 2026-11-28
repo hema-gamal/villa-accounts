@@ -14394,6 +14394,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     mExcluded: {},
     fathyExcluded: {},
     extrasSettled: {},
+    collectedPrev: {},
     openingSettled: false,
     seedEdits: {},
     seedDeleted: []
@@ -14770,6 +14771,386 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     ] });
   }
 
+  // src/editrow.tsx
+  function PayForm(props) {
+    const [v, setV] = useState({ ...props.initial });
+    const set = (p) => setV({ ...v, ...p });
+    const ok = v.amount > 0;
+    return /* @__PURE__ */ jsxs("div", { className: "vs-form", children: [
+      /* @__PURE__ */ jsxs("div", { className: "vs-row2", children: [
+        /* @__PURE__ */ jsx(Field, { label: "\u0627\u0644\u062A\u0627\u0631\u064A\u062E", children: /* @__PURE__ */ jsx(DateInput, { value: v.date, onChange: (x) => set({ date: x }) }) }),
+        /* @__PURE__ */ jsx(Field, { label: "\u0627\u0644\u0645\u0628\u0644\u063A (\u062C.\u0645)", children: /* @__PURE__ */ jsx(NumInput, { value: v.amount, onChange: (n) => set({ amount: n }) }) })
+      ] }),
+      props.withQty && /* @__PURE__ */ jsx(Field, { label: "\u0639\u062F\u062F \u0627\u0644\u0642\u0637\u0639", children: /* @__PURE__ */ jsx(NumInput, { value: v.qty, onChange: (n) => set({ qty: n }) }) }),
+      /* @__PURE__ */ jsx(Field, { label: props.noteLabel || "\u0645\u0644\u0627\u062D\u0638\u0629", children: /* @__PURE__ */ jsx(TextInput, { value: v.note, onChange: (x) => set({ note: x }), placeholder: "\u0627\u062E\u062A\u064A\u0627\u0631\u064A" }) }),
+      /* @__PURE__ */ jsxs("div", { className: "vs-actions", children: [
+        /* @__PURE__ */ jsx(
+          "button",
+          {
+            type: "button",
+            className: "vs-btn vs-btn-primary",
+            disabled: !ok,
+            style: ok ? void 0 : { opacity: 0.45 },
+            onClick: () => {
+              if (ok) props.onSave(v);
+            },
+            children: props.saveLabel
+          }
+        ),
+        /* @__PURE__ */ jsx("button", { type: "button", className: "vs-btn vs-btn-ghost", onClick: props.onCancel, children: "\u0625\u0644\u063A\u0627\u0621" })
+      ] })
+    ] });
+  }
+  function emptyPay() {
+    return { date: todayCairo(), amount: 0, note: "", qty: 0 };
+  }
+  function AddEntry(props) {
+    const [open, setOpen] = useState(false);
+    if (!open) return /* @__PURE__ */ jsx("div", { className: "vs-actions", style: { marginTop: 10 }, children: /* @__PURE__ */ jsx("button", { type: "button", className: "vs-btn vs-btn-soft", onClick: () => setOpen(true), children: props.title }) });
+    return /* @__PURE__ */ jsx(
+      PayForm,
+      {
+        initial: emptyPay(),
+        withQty: props.withQty,
+        noteLabel: props.noteLabel,
+        saveLabel: "\u0633\u062C\u0651\u0644",
+        onCancel: () => setOpen(false),
+        onSave: (v) => {
+          props.onAdd(v);
+          setOpen(false);
+        }
+      }
+    );
+  }
+  function LogRow(props) {
+    const [editing, setEditing] = useState(false);
+    const [confirmDel, setConfirmDel] = useState(false);
+    if (editing && props.onSave) {
+      return /* @__PURE__ */ jsx("li", { style: { display: "block", padding: "4px 0" }, children: /* @__PURE__ */ jsx(
+        PayForm,
+        {
+          initial: { date: props.date, amount: props.amount, note: props.label, qty: props.qty || 0 },
+          withQty: props.withQty,
+          noteLabel: props.noteLabel,
+          saveLabel: "\u0627\u062D\u0641\u0638 \u0627\u0644\u062A\u0639\u062F\u064A\u0644",
+          onSave: (v) => {
+            props.onSave(v);
+            setEditing(false);
+          },
+          onCancel: () => setEditing(false)
+        }
+      ) });
+    }
+    return /* @__PURE__ */ jsxs("li", { style: props.excluded ? { opacity: 0.45 } : void 0, children: [
+      /* @__PURE__ */ jsx("span", { className: "vs-log-date", children: props.date || "\u2014" }),
+      /* @__PURE__ */ jsxs("span", { className: "vs-log-label", children: [
+        props.qtyLabel ? props.qtyLabel + " " : "",
+        props.label
+      ] }),
+      /* @__PURE__ */ jsx("span", { className: "vs-log-amt", children: fmt(props.amount) }),
+      props.onToggleSettled && /* @__PURE__ */ jsx(
+        "button",
+        {
+          type: "button",
+          className: "vs-log-act " + (props.settled ? "vs-log-settled" : "vs-log-settle"),
+          onClick: props.onToggleSettled,
+          children: props.settled ? "\u0627\u062A\u062D\u0633\u0628\u062A \u2714" : "\u0627\u062D\u0633\u0628\u0647\u0627"
+        }
+      ),
+      props.onToggleExcluded && /* @__PURE__ */ jsx(
+        "button",
+        {
+          type: "button",
+          className: "vs-log-act " + (props.excluded ? "vs-log-settle" : "vs-log-exclude"),
+          onClick: props.onToggleExcluded,
+          children: props.excluded ? props.includeLabel || "\u0631\u062C\u0651\u0639\u0647 \u0644\u0645\u062D\u0645\u062F" : props.excludeLabel || "\u0645\u0634 \u0644\u0645\u062D\u0645\u062F"
+        }
+      ),
+      props.onCollect && /* @__PURE__ */ jsx("button", { type: "button", className: "vs-log-act vs-log-collect", onClick: props.onCollect, children: "\u0627\u062A\u062D\u0635\u0651\u0644" }),
+      props.waHref && /* @__PURE__ */ jsx("a", { className: "vs-log-act vs-log-wa", href: props.waHref, target: "_blank", rel: "noopener noreferrer", children: "\u0648\u0627\u062A\u0633\u0627\u0628" }),
+      props.editable && props.onSave && !confirmDel && /* @__PURE__ */ jsx("button", { type: "button", className: "vs-log-act vs-log-edit", onClick: () => setEditing(true), children: "\u0639\u062F\u0651\u0644" }),
+      props.editable && props.onDelete && (confirmDel ? /* @__PURE__ */ jsx("button", { type: "button", className: "vs-log-act vs-log-del", onClick: props.onDelete, children: "\u0627\u0645\u0633\u062D \u0646\u0647\u0627\u0626\u064A\u061F" }) : /* @__PURE__ */ jsx("button", { type: "button", className: "vs-log-act vs-log-del", onClick: () => setConfirmDel(true), children: "\u0627\u0645\u0633\u062D" }))
+    ] });
+  }
+
+  // src/tab-accounts.tsx
+  var MONTH_NAMES2 = ["\u064A\u0646\u0627\u064A\u0631", "\u0641\u0628\u0631\u0627\u064A\u0631", "\u0645\u0627\u0631\u0633", "\u0623\u0628\u0631\u064A\u0644", "\u0645\u0627\u064A\u0648", "\u064A\u0648\u0646\u064A\u0648", "\u064A\u0648\u0644\u064A\u0648", "\u0623\u063A\u0633\u0637\u0633", "\u0633\u0628\u062A\u0645\u0628\u0631", "\u0623\u0643\u062A\u0648\u0628\u0631", "\u0646\u0648\u0641\u0645\u0628\u0631", "\u062F\u064A\u0633\u0645\u0628\u0631"];
+  function MonthList({ rows, renderRow }) {
+    const groups = [];
+    rows.forEach((r) => {
+      const m = (r.date || "").slice(0, 7);
+      const g = groups.find((x) => x.m === m);
+      if (g) g.items.push(r);
+      else groups.push({ m, items: [r] });
+    });
+    const now = /* @__PURE__ */ new Date();
+    const cur = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    const defaultOpen = groups.some((g) => g.m === cur) ? cur : groups.length ? groups[groups.length - 1].m : "";
+    const [open, setOpen] = useState(null);
+    const effOpen = open === null ? defaultOpen : open;
+    return /* @__PURE__ */ jsx(Fragment2, { children: groups.map((g) => {
+      const sum = g.items.reduce((acc, r) => acc + r.amount, 0);
+      const mi = parseInt(g.m.slice(5, 7), 10) - 1;
+      const label = (MONTH_NAMES2[mi] || g.m) + " " + g.m.slice(0, 4);
+      const isOpen = effOpen === g.m;
+      return /* @__PURE__ */ jsxs("div", { className: "vs-month", children: [
+        /* @__PURE__ */ jsxs("button", { type: "button", className: "vs-month-head", onClick: () => setOpen(isOpen ? "" : g.m), children: [
+          /* @__PURE__ */ jsxs("span", { children: [
+            label,
+            " (",
+            g.items.length,
+            ")"
+          ] }),
+          /* @__PURE__ */ jsxs("span", { children: [
+            fmt(sum),
+            " \u062C.\u0645 ",
+            isOpen ? "\u25BE" : "\u25C2"
+          ] })
+        ] }),
+        isOpen && /* @__PURE__ */ jsx("ul", { className: "vs-log", children: g.items.map((r) => renderRow(r)) })
+      ] }, g.m);
+    }) });
+  }
+  function AccountsTab({ store, fig }) {
+    const [sec, setSec] = useState("print");
+    const logs = store.logs;
+    const setLogs = (patch) => store.setLogs({ ...logs, ...patch });
+    const secs = [
+      { id: "print", label: "\u0627\u0644\u0645\u0637\u0628\u0639\u0629" },
+      { id: "flash", label: "\u0627\u0644\u0641\u0644\u0627\u0634\u0627\u062A" },
+      { id: "fathy", label: "\u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A" },
+      { id: "mohamed", label: "\u0645\u062D\u0645\u062F" }
+    ];
+    const seedRow = (sr, shape, settleKey) => {
+      const r = sr.row;
+      const label = shape === "pay" ? String(r[2] || "") : shape === "item" ? String(r[1] || "") : String(r[3] || "");
+      const amount = shape === "pay" ? Number(r[1]) || 0 : Number(r[2]) || 0;
+      const qty = shape === "flash" ? Number(r[1]) || 0 : 0;
+      return /* @__PURE__ */ jsx(
+        LogRow,
+        {
+          date: String(r[0]),
+          label,
+          amount,
+          qtyLabel: qty > 0 ? String(qty) + " \u0642\u0637\u0639\u0629" : "",
+          qty,
+          editable: true,
+          withQty: shape === "flash",
+          noteLabel: shape === "item" ? "\u0627\u0644\u0628\u0646\u062F" : void 0,
+          settled: settleKey === "extras" ? !!(logs.extrasSettled || {})[sr.key] : void 0,
+          onToggleSettled: settleKey === "extras" ? () => setLogs({ extrasSettled: { ...logs.extrasSettled || {}, [sr.key]: !(logs.extrasSettled || {})[sr.key] } }) : void 0,
+          onSave: (v) => {
+            const row = shape === "pay" ? [v.date, v.amount, v.note] : shape === "item" ? [v.date, v.note || label, v.amount] : [v.date, v.qty, v.amount, v.note];
+            setLogs(editSeed(logs, sr.key, row));
+          },
+          onDelete: () => setLogs(deleteSeed(logs, sr.key))
+        },
+        sr.key
+      );
+    };
+    const userRow = (r, i, list, key, shape) => {
+      const label = shape === "pay" ? String(r[2] || "") : String(r[1] || "");
+      const amount = shape === "pay" ? Number(r[1]) || 0 : Number(r[2]) || 0;
+      const uKey = key === "extras" ? "ue" + i : "";
+      return /* @__PURE__ */ jsx(
+        LogRow,
+        {
+          date: String(r[0]),
+          label,
+          amount,
+          editable: true,
+          noteLabel: shape === "item" ? "\u0627\u0644\u0628\u0646\u062F" : void 0,
+          settled: key === "extras" ? !!(logs.extrasSettled || {})[uKey] : void 0,
+          onToggleSettled: key === "extras" ? () => setLogs({ extrasSettled: { ...logs.extrasSettled || {}, [uKey]: !(logs.extrasSettled || {})[uKey] } }) : void 0,
+          onSave: (v) => {
+            const next = list.slice();
+            next[i] = shape === "pay" ? [v.date, v.amount, v.note] : [v.date, v.note || label, v.amount];
+            setLogs({ [key]: next });
+          },
+          onDelete: () => setLogs({ [key]: list.filter((_, k) => k !== i) })
+        },
+        "u" + i
+      );
+    };
+    return /* @__PURE__ */ jsxs(Fragment2, { children: [
+      /* @__PURE__ */ jsx("div", { className: "vs-seg", role: "tablist", "aria-label": "\u0627\u0644\u062D\u0633\u0627\u0628\u0627\u062A", children: secs.map((s) => /* @__PURE__ */ jsx(
+        "button",
+        {
+          type: "button",
+          role: "tab",
+          "aria-selected": sec === s.id,
+          className: "vs-seg-btn",
+          onClick: () => setSec(s.id),
+          children: s.label
+        },
+        s.id
+      )) }),
+      sec === "print" && /* @__PURE__ */ jsxs(Fragment2, { children: [
+        /* @__PURE__ */ jsxs(Group, { label: "\u062D\u0633\u0627\u0628 \u0627\u0644\u0623\u062C\u0644 \u0645\u0639 \u0627\u0644\u0645\u0637\u0628\u0639\u0629", heading: true, children: [
+          /* @__PURE__ */ jsx(Kv, { label: "\u062A\u0643\u0644\u0641\u0629 \u0637\u0628\u0627\u0639\u0629 \u0627\u0644\u062D\u062C\u0648\u0632\u0627\u062A \u0627\u0644\u0645\u062A\u0635\u0648\u0651\u0631\u0629", value: fmt(fig.printCost) + " \u062C.\u0645" }),
+          /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0645\u062F\u0641\u0648\u0639 \u0644\u0644\u0645\u0637\u0628\u0639\u0629", value: fmt(fig.printPaid) + " \u062C.\u0645" }),
+          /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0645\u062A\u0628\u0642\u064A \u0644\u0644\u0645\u0637\u0628\u0639\u0629", value: fmt(fig.printRemaining) + " \u062C.\u0645", red: fig.printRemaining > 0 })
+        ] }),
+        /* @__PURE__ */ jsxs(Group, { label: "\u0627\u0644\u062F\u0641\u0639\u0627\u062A", children: [
+          /* @__PURE__ */ jsxs("ul", { className: "vs-log", children: [
+            seedRows(store.seed.printPayments, "pp", logs).map((sr) => seedRow(sr, "pay")),
+            logs.printPays.map((r, i) => userRow(r, i, logs.printPays, "printPays", "pay"))
+          ] }),
+          /* @__PURE__ */ jsx(AddEntry, { title: "\uFF0B \u0633\u062C\u0651\u0644 \u062F\u0641\u0639\u0629 \u0644\u0644\u0645\u0637\u0628\u0639\u0629", onAdd: (v) => setLogs({ printPays: logs.printPays.concat([[v.date, v.amount, v.note]]) }) })
+        ] }),
+        /* @__PURE__ */ jsx(Group, { label: "\u0627\u0644\u0633\u064A\u0634\u0646\u0627\u062A \u0627\u0644\u0645\u062D\u0633\u0648\u0628\u0629 \u0644\u0644\u0645\u0637\u0628\u0639\u0629 (" + fig.printDays.length + ")", children: /* @__PURE__ */ jsx(MonthList, { rows: fig.printDays, renderRow: (d) => /* @__PURE__ */ jsx(LogRow, { date: d.date, label: d.label, amount: d.amount }, d.key) }) }),
+        /* @__PURE__ */ jsxs(Group, { label: "\u0645\u0635\u0627\u0631\u064A\u0641 \u0625\u0636\u0627\u0641\u064A\u0629 \u0644\u0644\u0645\u0637\u0628\u0639\u0629 (\u0645\u0634 \u0641\u0644\u0627\u0634\u0627\u062A)", children: [
+          /* @__PURE__ */ jsxs("ul", { className: "vs-log", children: [
+            seedRows(store.seed.printExtras, "pe", logs).map((sr) => seedRow(sr, "item", "extras")),
+            (logs.extras || []).map((r, i) => userRow(r, i, logs.extras || [], "extras", "item"))
+          ] }),
+          /* @__PURE__ */ jsx(Kv, { label: "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0645\u0635\u0627\u0631\u064A\u0641 \u0627\u0644\u0625\u0636\u0627\u0641\u064A\u0629", value: fmt(fig.printExtrasTotal) + " \u062C.\u0645" }),
+          /* @__PURE__ */ jsx(AddEntry, { title: "\uFF0B \u0633\u062C\u0651\u0644 \u0645\u0635\u0631\u0648\u0641 \u0625\u0636\u0627\u0641\u064A", noteLabel: "\u0627\u0644\u0628\u0646\u062F", onAdd: (v) => setLogs({ extras: (logs.extras || []).concat([[v.date, v.note || "\u0645\u0635\u0631\u0648\u0641", v.amount]]) }) })
+        ] })
+      ] }),
+      sec === "flash" && /* @__PURE__ */ jsxs(Fragment2, { children: [
+        /* @__PURE__ */ jsxs(Group, { label: "\u0635\u0646\u062F\u0648\u0642 \u0627\u0644\u0641\u0644\u0627\u0634\u0627\u062A", heading: true, children: [
+          /* @__PURE__ */ jsx(Kv, { label: "\u0641\u0644\u0648\u0633 \u0627\u0644\u0641\u0644\u0627\u0634\u0627\u062A \u0645\u0646 \u0627\u0644\u062D\u062C\u0648\u0632\u0627\u062A", value: fmt(fig.flashFund) + " \u062C.\u0645" }),
+          /* @__PURE__ */ jsx(Kv, { label: "\u0645\u0634\u062A\u0631\u064A\u0627\u062A \u0627\u0644\u0641\u0644\u0627\u0634\u0627\u062A", value: fmt(fig.flashSpent) + " \u062C.\u0645" }),
+          /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0645\u062A\u0628\u0642\u064A \u0641\u064A \u0627\u0644\u0635\u0646\u062F\u0648\u0642", value: fmt(fig.flashBox) + " \u062C.\u0645" }),
+          /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0645\u062E\u0632\u0648\u0646", value: String(fig.flashStock) + " \u0642\u0637\u0639\u0629", red: fig.flashStock <= 3 })
+        ] }),
+        /* @__PURE__ */ jsxs(Group, { label: "\u0645\u0634\u062A\u0631\u064A\u0627\u062A \u0627\u0644\u0641\u0644\u0627\u0634\u0627\u062A", children: [
+          /* @__PURE__ */ jsxs("ul", { className: "vs-log", children: [
+            seedRows(store.seed.flashPurchases, "fb", logs).map((sr) => seedRow(sr, "flash")),
+            logs.flashBuys.map((r, i) => /* @__PURE__ */ jsx(
+              LogRow,
+              {
+                date: String(r[0]),
+                label: String(r[3] || ""),
+                qtyLabel: Number(r[1]) > 0 ? String(r[1]) + " \u0642\u0637\u0639\u0629" : "",
+                amount: Number(r[2]) || 0,
+                editable: true,
+                withQty: true,
+                qty: Number(r[1]) || 0,
+                onSave: (v) => {
+                  const next = logs.flashBuys.slice();
+                  next[i] = [v.date, v.qty, v.amount, v.note];
+                  setLogs({ flashBuys: next });
+                },
+                onDelete: () => setLogs({ flashBuys: logs.flashBuys.filter((_, k) => k !== i) })
+              },
+              "u" + i
+            ))
+          ] }),
+          /* @__PURE__ */ jsx(AddEntry, { title: "\uFF0B \u0633\u062C\u0651\u0644 \u0634\u0631\u0627\u0621 \u0641\u0644\u0627\u0634\u0627\u062A", withQty: true, onAdd: (v) => setLogs({ flashBuys: logs.flashBuys.concat([[v.date, v.qty, v.amount, v.note]]) }) })
+        ] })
+      ] }),
+      sec === "fathy" && /* @__PURE__ */ jsxs(Fragment2, { children: [
+        /* @__PURE__ */ jsxs(Group, { label: "\u062D\u0633\u0627\u0628 \u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A (\u0627\u0644\u0645\u0627\u0644\u0643)", heading: true, children: [
+          /* @__PURE__ */ jsx(Kv, { label: "\u0631\u0633\u0648\u0645 \u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A (\u062D\u062C\u0648\u0632\u0627\u062A \u0627\u062A\u0635\u0648\u0651\u0631\u062A)", value: fmt(fig.fathyDue) + " \u062C.\u0645" }),
+          /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0645\u062F\u0641\u0648\u0639 \u0644\u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A", value: fmt(fig.fathyPaid) + " \u062C.\u0645" }),
+          /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0645\u062A\u0628\u0642\u064A \u0644\u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A", value: fmt(fig.fathyRemaining) + " \u062C.\u0645", red: fig.fathyRemaining > 0 })
+        ] }),
+        /* @__PURE__ */ jsxs(Group, { label: "\u0627\u0644\u062F\u0641\u0639\u0627\u062A", children: [
+          /* @__PURE__ */ jsxs("ul", { className: "vs-log", children: [
+            seedRows(store.seed.fathyPayments, "fp", logs).map((sr) => seedRow(sr, "pay")),
+            logs.fathyPays.map((r, i) => userRow(r, i, logs.fathyPays, "fathyPays", "pay"))
+          ] }),
+          /* @__PURE__ */ jsx(AddEntry, { title: "\uFF0B \u0633\u062C\u0651\u0644 \u062F\u0641\u0639\u0629 \u0644\u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A", onAdd: (v) => setLogs({ fathyPays: logs.fathyPays.concat([[v.date, v.amount, v.note]]) }) })
+        ] }),
+        /* @__PURE__ */ jsx(Group, { label: "\u0627\u0644\u0633\u064A\u0634\u0646\u0627\u062A \u0627\u0644\u0645\u062D\u0633\u0648\u0628\u0629 \u0644\u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A (" + fig.fathyDays.length + ")", children: /* @__PURE__ */ jsx(MonthList, { rows: fig.fathyDays, renderRow: (d) => /* @__PURE__ */ jsx(
+          LogRow,
+          {
+            date: d.date,
+            label: d.label,
+            amount: d.amount,
+            excluded: false,
+            excludeLabel: "\u0645\u0627\u062A\u0633\u062D\u0628\u0647\u0627\u0634",
+            onToggleExcluded: () => setLogs({ fathyExcluded: { ...logs.fathyExcluded || {}, [d.key]: true } })
+          },
+          d.key
+        ) }) }),
+        /* @__PURE__ */ jsxs(Group, { label: "\u0623\u064A\u0627\u0645 \u0628\u062F\u0648\u0646 \u0631\u0633\u0648\u0645 \u0641\u062A\u062D\u064A (" + fig.fathyFreeDays.length + ")", children: [
+          fig.fathyFreeDays.length === 0 && /* @__PURE__ */ jsx("p", { className: "vs-empty", children: "\u0645\u0641\u064A\u0634 \u0623\u064A\u0627\u0645 \u0628\u062F\u0648\u0646 \u0631\u0633\u0648\u0645." }),
+          /* @__PURE__ */ jsx(
+            MonthList,
+            {
+              rows: fig.fathyFreeDays,
+              renderRow: (d) => /* @__PURE__ */ jsx(
+                LogRow,
+                {
+                  date: d.date,
+                  label: d.label + (d.viaFree ? " \xB7 \u0628\u062F\u0648\u0646 \u062E\u0635\u0648\u0645\u0627\u062A" : ""),
+                  amount: d.amount,
+                  excluded: true,
+                  includeLabel: "\u0627\u0633\u062D\u0628\u0647\u0627 \u062A\u0627\u0646\u064A",
+                  onToggleExcluded: !d.viaFree ? () => setLogs({ fathyExcluded: { ...logs.fathyExcluded || {}, [d.key]: false } }) : void 0
+                },
+                d.key
+              )
+            }
+          )
+        ] })
+      ] }),
+      sec === "mohamed" && /* @__PURE__ */ jsxs(Fragment2, { children: [
+        /* @__PURE__ */ jsxs(Group, { label: "\u062D\u0633\u0627\u0628 \u0645\u062D\u0645\u062F (\u0627\u0644\u0645\u0635\u0648\u0631)", heading: true, children: [
+          /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0645\u0633\u062A\u062D\u0642 \u0644\u0645\u062D\u0645\u062F (\u0623\u064A\u0627\u0645 \u063A\u064A\u0631 \u0645\u062D\u0633\u0648\u0628\u0629)", value: fmt(fig.mohamedDue) + " \u062C.\u0645" }),
+          /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0645\u062F\u0641\u0648\u0639 \u0644\u0645\u062D\u0645\u062F", value: fmt(fig.mohamedPaid) + " \u062C.\u0645" }),
+          /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0645\u062A\u0628\u0642\u064A \u0644\u0645\u062D\u0645\u062F", value: fmt(fig.mohamedRemaining) + " \u062C.\u0645", red: fig.mohamedRemaining > 0 })
+        ] }),
+        /* @__PURE__ */ jsxs(Group, { label: "\u0623\u064A\u0627\u0645 \u0627\u0644\u062A\u0635\u0648\u064A\u0631", children: [
+          /* @__PURE__ */ jsx("ul", { className: "vs-log", children: /* @__PURE__ */ jsx(
+            LogRow,
+            {
+              date: store.seed.mohamedOpening.date,
+              label: store.seed.mohamedOpening.label,
+              amount: store.seed.mohamedOpening.amount,
+              settled: logs.openingSettled,
+              onToggleSettled: () => setLogs({ openingSettled: !logs.openingSettled })
+            }
+          ) }),
+          /* @__PURE__ */ jsx(MonthList, { rows: fig.mohamedDays, renderRow: (d) => {
+            const isManual = d.key.indexOf("lx") === 0;
+            const isSeedExtra = d.key.indexOf("sx") === 0;
+            const j3 = isManual ? parseInt(d.key.slice(2), 10) : -1;
+            return /* @__PURE__ */ jsx(
+              LogRow,
+              {
+                date: d.date,
+                label: d.label,
+                amount: d.amount,
+                settled: d.settled,
+                excluded: d.excluded,
+                onToggleSettled: () => setLogs({ mSettled: { ...logs.mSettled, [d.key]: !d.settled } }),
+                onToggleExcluded: d.bookingId ? () => setLogs({ mExcluded: { ...logs.mExcluded || {}, [d.key]: !d.excluded } }) : void 0,
+                editable: isManual || isSeedExtra,
+                noteLabel: "\u0627\u0644\u0628\u064A\u0627\u0646",
+                onSave: isManual ? (v) => {
+                  const next = logs.mDays.slice();
+                  next[j3] = [v.date, v.note || "\u0642\u0627\u0639\u0629 \u0641\u0642\u0637", v.amount, d.settled ? 1 : 0];
+                  setLogs({ mDays: next });
+                } : isSeedExtra ? (v) => {
+                  setLogs(editSeed(logs, d.key, [v.date, v.note || d.label, v.amount]));
+                } : void 0,
+                onDelete: isManual ? () => setLogs({ mDays: logs.mDays.filter((_, k) => k !== j3) }) : isSeedExtra ? () => setLogs(deleteSeed(logs, d.key)) : void 0
+              },
+              d.key
+            );
+          } }),
+          /* @__PURE__ */ jsx(
+            AddEntry,
+            {
+              title: "\uFF0B \u0633\u062C\u0651\u0644 \u064A\u0648\u0645 \u064A\u062F\u0648\u064A (\u0642\u0627\u0639\u0629 \u0641\u0642\u0637 \u0648\u063A\u064A\u0631\u0647\u0627)",
+              noteLabel: "\u0627\u0644\u0628\u064A\u0627\u0646",
+              onAdd: (v) => setLogs({ mDays: logs.mDays.concat([[v.date, v.note || "\u0642\u0627\u0639\u0629 \u0641\u0642\u0637", v.amount, 0]]) })
+            }
+          )
+        ] }),
+        /* @__PURE__ */ jsxs(Group, { label: "\u0627\u0644\u062F\u0641\u0639\u0627\u062A \u0644\u0645\u062D\u0645\u062F", children: [
+          /* @__PURE__ */ jsx("ul", { className: "vs-log", children: logs.mPays.map((r, i) => userRow(r, i, logs.mPays, "mPays", "pay")) }),
+          logs.mPays.length === 0 && /* @__PURE__ */ jsx("p", { className: "vs-empty", children: "\u0645\u0641\u064A\u0634 \u062F\u0641\u0639\u0627\u062A \u0645\u0633\u062C\u0644\u0629 \u0644\u0645\u062D\u0645\u062F \u0644\u0633\u0647." }),
+          /* @__PURE__ */ jsx(AddEntry, { title: "\uFF0B \u0633\u062C\u0651\u0644 \u062F\u0641\u0639\u0629 \u0644\u0645\u062D\u0645\u062F", onAdd: (v) => setLogs({ mPays: logs.mPays.concat([[v.date, v.amount, v.note]]) }) })
+        ] })
+      ] })
+    ] });
+  }
+
   // src/tab-home.tsx
   function Card(props) {
     return /* @__PURE__ */ jsxs("div", { className: "vs-card" + (props.wide ? " vs-card-wide" : ""), children: [
@@ -14894,19 +15275,29 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
       ] }, b.id)) }),
       /* @__PURE__ */ jsxs(Group, { label: "\u0645\u062A\u0627\u0628\u0639\u0629 \u0627\u0644\u062A\u062D\u0635\u064A\u0644 \u2014 " + fmt(totalUncollected) + " \u062C.\u0645 \u0628\u0627\u0642\u064A", heading: true, children: [
         uncollected.length === 0 && /* @__PURE__ */ jsx("p", { className: "vs-empty", children: "\u0643\u0644\u0647 \u0645\u062D\u0635\u0651\u0644\u060C \u0645\u0641\u064A\u0634 \u0641\u0644\u0648\u0633 \u0628\u0631\u0647." }),
-        uncollected.map((b) => {
-          const wa2 = waReminderLink(b);
-          return /* @__PURE__ */ jsxs("div", { className: "vs-bk", children: [
-            /* @__PURE__ */ jsx(MiniRow, { b, extra: fmtDateAr(b.date) + (b.client && b.phone ? " \xB7 " + b.phone : "") }),
-            /* @__PURE__ */ jsxs("div", { className: "vs-actions", style: { marginTop: 8, justifyContent: "space-between" }, children: [
-              /* @__PURE__ */ jsxs("b", { className: "vs-red", style: { fontVariantNumeric: "tabular-nums" }, children: [
-                fmt(remainingOf(b)),
-                " \u062C.\u0645"
-              ] }),
-              wa2 ? /* @__PURE__ */ jsx("a", { className: "vs-btn vs-btn-sm vs-btn-wa", href: wa2, target: "_blank", rel: "noopener noreferrer", children: "\u0630\u0643\u0651\u0631\u0647 \u0648\u0627\u062A\u0633\u0627\u0628" }) : null
-            ] })
-          ] }, b.id);
-        })
+        /* @__PURE__ */ jsx(MonthList, { rows: uncollected.map((b) => ({
+          key: b.id,
+          date: b.date,
+          label: (b.hall || "\u0628\u062F\u0648\u0646 \u0642\u0627\u0639\u0629") + " - " + b.pkg + (b.client ? " - " + b.client : ""),
+          amount: remainingOf(b),
+          wa: waReminderLink(b)
+        })), renderRow: (r) => {
+          const bk = uncollected.find((x) => x.id === r.key);
+          return /* @__PURE__ */ jsx(
+            LogRow,
+            {
+              date: r.date,
+              label: r.label,
+              amount: r.amount,
+              waHref: r.wa || void 0,
+              onCollect: () => {
+                store.setLogs({ ...store.logs, collectedPrev: { ...store.logs.collectedPrev || {}, [bk.id]: bk.dep } });
+                store.saveBooking({ ...bk, dep: bk.price - (bk.discount || 0) });
+              }
+            },
+            r.key
+          );
+        } })
       ] }),
       upcomingShoot.length > 0 && /* @__PURE__ */ jsx(Group, { label: "\u062A\u0635\u0648\u064A\u0631 \u062C\u0627\u064A", heading: true, children: upcomingShoot.map((b) => /* @__PURE__ */ jsx("div", { className: "vs-bk", children: /* @__PURE__ */ jsx(MiniRow, { b, extra: b.client || "" }) }, b.id)) }),
       /* @__PURE__ */ jsxs(Group, { label: "\u0627\u0644\u0623\u0631\u0635\u062F\u0629", heading: true, children: [
@@ -15212,6 +15603,20 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     const net = netOf(b, store.rates);
     const status = payStatus(b);
     const [receipt, setReceipt] = useState(false);
+    const logs = store.logs;
+    const prevDep = (logs.collectedPrev || {})[b.id];
+    const rem = remainingOf(b);
+    const collect = () => {
+      store.setLogs({ ...logs, collectedPrev: { ...logs.collectedPrev || {}, [b.id]: b.dep } });
+      store.saveBooking({ ...b, dep: b.price - (b.discount || 0) });
+    };
+    const undoCollect = () => {
+      const cp2 = { ...logs.collectedPrev || {} };
+      const prev = cp2[b.id];
+      delete cp2[b.id];
+      store.setLogs({ ...logs, collectedPrev: cp2 });
+      if (prev !== void 0) store.saveBooking({ ...b, dep: prev });
+    };
     return /* @__PURE__ */ jsxs("div", { className: "vs-bk", children: [
       /* @__PURE__ */ jsxs("button", { type: "button", className: "vs-bk-head", onClick: onToggle, "aria-expanded": open, children: [
         /* @__PURE__ */ jsxs("span", { className: "vs-bk-date", children: [
@@ -15240,6 +15645,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
         /* @__PURE__ */ jsx("span", { className: "vs-badge " + (b.shot ? "vs-b-teal" : "vs-b-red"), children: b.shot ? "\u0627\u062A\u0635\u0648\u0651\u0631 \u2714" : "\u0644\u0633\u0647" }),
         b.shot && /* @__PURE__ */ jsx("span", { className: "vs-badge " + (b.delivered ? "vs-b-teal" : ""), children: b.delivered ? "\u0627\u062A\u0633\u0644\u0651\u0645 \u2714" : "\u0645\u0627 \u0627\u062A\u0633\u0644\u0651\u0645\u0634" }),
         /* @__PURE__ */ jsx("span", { className: "vs-badge " + (status === "\u0645\u062F\u0641\u0648\u0639 \u0643\u0627\u0645\u0644" ? "vs-b-blue" : ""), children: status }),
+        rem > 0 ? /* @__PURE__ */ jsx("button", { type: "button", className: "vs-badge vs-b-teal vs-badge-btn", onClick: collect, children: "\u0627\u062A\u062D\u0635\u0651\u0644" }) : prevDep !== void 0 && /* @__PURE__ */ jsx("button", { type: "button", className: "vs-badge vs-badge-btn", onClick: undoCollect, title: "\u062A\u0631\u0627\u062C\u0639", children: "\u0627\u062A\u062D\u0635\u0651\u0644\u062A \u2714" }),
         /* @__PURE__ */ jsx("span", { className: "vs-badge", children: b.shooter }),
         b.free && /* @__PURE__ */ jsx("span", { className: "vs-badge", children: "\u0628\u062F\u0648\u0646 \u062E\u0635\u0648\u0645\u0627\u062A" })
       ] }),
@@ -15378,383 +15784,6 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
           store.deleteBooking(b.id);
           onDone();
         }, children: "\u0645\u062A\u0623\u0643\u062F\u061F \u0627\u0645\u0633\u062D \u0646\u0647\u0627\u0626\u064A" }) : /* @__PURE__ */ jsx("button", { type: "button", className: "vs-btn vs-btn-danger", style: { background: "none" }, onClick: () => setConfirmDel(true), children: "\u0627\u0645\u0633\u062D \u0627\u0644\u062D\u062C\u0632" }))
-      ] })
-    ] });
-  }
-
-  // src/editrow.tsx
-  function PayForm(props) {
-    const [v, setV] = useState({ ...props.initial });
-    const set = (p) => setV({ ...v, ...p });
-    const ok = v.amount > 0;
-    return /* @__PURE__ */ jsxs("div", { className: "vs-form", children: [
-      /* @__PURE__ */ jsxs("div", { className: "vs-row2", children: [
-        /* @__PURE__ */ jsx(Field, { label: "\u0627\u0644\u062A\u0627\u0631\u064A\u062E", children: /* @__PURE__ */ jsx(DateInput, { value: v.date, onChange: (x) => set({ date: x }) }) }),
-        /* @__PURE__ */ jsx(Field, { label: "\u0627\u0644\u0645\u0628\u0644\u063A (\u062C.\u0645)", children: /* @__PURE__ */ jsx(NumInput, { value: v.amount, onChange: (n) => set({ amount: n }) }) })
-      ] }),
-      props.withQty && /* @__PURE__ */ jsx(Field, { label: "\u0639\u062F\u062F \u0627\u0644\u0642\u0637\u0639", children: /* @__PURE__ */ jsx(NumInput, { value: v.qty, onChange: (n) => set({ qty: n }) }) }),
-      /* @__PURE__ */ jsx(Field, { label: props.noteLabel || "\u0645\u0644\u0627\u062D\u0638\u0629", children: /* @__PURE__ */ jsx(TextInput, { value: v.note, onChange: (x) => set({ note: x }), placeholder: "\u0627\u062E\u062A\u064A\u0627\u0631\u064A" }) }),
-      /* @__PURE__ */ jsxs("div", { className: "vs-actions", children: [
-        /* @__PURE__ */ jsx(
-          "button",
-          {
-            type: "button",
-            className: "vs-btn vs-btn-primary",
-            disabled: !ok,
-            style: ok ? void 0 : { opacity: 0.45 },
-            onClick: () => {
-              if (ok) props.onSave(v);
-            },
-            children: props.saveLabel
-          }
-        ),
-        /* @__PURE__ */ jsx("button", { type: "button", className: "vs-btn vs-btn-ghost", onClick: props.onCancel, children: "\u0625\u0644\u063A\u0627\u0621" })
-      ] })
-    ] });
-  }
-  function emptyPay() {
-    return { date: todayCairo(), amount: 0, note: "", qty: 0 };
-  }
-  function AddEntry(props) {
-    const [open, setOpen] = useState(false);
-    if (!open) return /* @__PURE__ */ jsx("div", { className: "vs-actions", style: { marginTop: 10 }, children: /* @__PURE__ */ jsx("button", { type: "button", className: "vs-btn vs-btn-soft", onClick: () => setOpen(true), children: props.title }) });
-    return /* @__PURE__ */ jsx(
-      PayForm,
-      {
-        initial: emptyPay(),
-        withQty: props.withQty,
-        noteLabel: props.noteLabel,
-        saveLabel: "\u0633\u062C\u0651\u0644",
-        onCancel: () => setOpen(false),
-        onSave: (v) => {
-          props.onAdd(v);
-          setOpen(false);
-        }
-      }
-    );
-  }
-  function LogRow(props) {
-    const [editing, setEditing] = useState(false);
-    const [confirmDel, setConfirmDel] = useState(false);
-    if (editing && props.onSave) {
-      return /* @__PURE__ */ jsx("li", { style: { display: "block", padding: "4px 0" }, children: /* @__PURE__ */ jsx(
-        PayForm,
-        {
-          initial: { date: props.date, amount: props.amount, note: props.label, qty: props.qty || 0 },
-          withQty: props.withQty,
-          noteLabel: props.noteLabel,
-          saveLabel: "\u0627\u062D\u0641\u0638 \u0627\u0644\u062A\u0639\u062F\u064A\u0644",
-          onSave: (v) => {
-            props.onSave(v);
-            setEditing(false);
-          },
-          onCancel: () => setEditing(false)
-        }
-      ) });
-    }
-    return /* @__PURE__ */ jsxs("li", { style: props.excluded ? { opacity: 0.45 } : void 0, children: [
-      /* @__PURE__ */ jsx("span", { className: "vs-log-date", children: props.date || "\u2014" }),
-      /* @__PURE__ */ jsxs("span", { className: "vs-log-label", children: [
-        props.qtyLabel ? props.qtyLabel + " " : "",
-        props.label
-      ] }),
-      /* @__PURE__ */ jsx("span", { className: "vs-log-amt", children: fmt(props.amount) }),
-      props.onToggleSettled && /* @__PURE__ */ jsx(
-        "button",
-        {
-          type: "button",
-          className: "vs-log-act " + (props.settled ? "vs-log-settled" : "vs-log-settle"),
-          onClick: props.onToggleSettled,
-          children: props.settled ? "\u0627\u062A\u062D\u0633\u0628\u062A \u2714" : "\u0627\u062D\u0633\u0628\u0647\u0627"
-        }
-      ),
-      props.onToggleExcluded && /* @__PURE__ */ jsx(
-        "button",
-        {
-          type: "button",
-          className: "vs-log-act " + (props.excluded ? "vs-log-settle" : "vs-log-exclude"),
-          onClick: props.onToggleExcluded,
-          children: props.excluded ? props.includeLabel || "\u0631\u062C\u0651\u0639\u0647 \u0644\u0645\u062D\u0645\u062F" : props.excludeLabel || "\u0645\u0634 \u0644\u0645\u062D\u0645\u062F"
-        }
-      ),
-      props.editable && props.onSave && !confirmDel && /* @__PURE__ */ jsx("button", { type: "button", className: "vs-log-act vs-log-edit", onClick: () => setEditing(true), children: "\u0639\u062F\u0651\u0644" }),
-      props.editable && props.onDelete && (confirmDel ? /* @__PURE__ */ jsx("button", { type: "button", className: "vs-log-act vs-log-del", onClick: props.onDelete, children: "\u0627\u0645\u0633\u062D \u0646\u0647\u0627\u0626\u064A\u061F" }) : /* @__PURE__ */ jsx("button", { type: "button", className: "vs-log-act vs-log-del", onClick: () => setConfirmDel(true), children: "\u0627\u0645\u0633\u062D" }))
-    ] });
-  }
-
-  // src/tab-accounts.tsx
-  var MONTH_NAMES2 = ["\u064A\u0646\u0627\u064A\u0631", "\u0641\u0628\u0631\u0627\u064A\u0631", "\u0645\u0627\u0631\u0633", "\u0623\u0628\u0631\u064A\u0644", "\u0645\u0627\u064A\u0648", "\u064A\u0648\u0646\u064A\u0648", "\u064A\u0648\u0644\u064A\u0648", "\u0623\u063A\u0633\u0637\u0633", "\u0633\u0628\u062A\u0645\u0628\u0631", "\u0623\u0643\u062A\u0648\u0628\u0631", "\u0646\u0648\u0641\u0645\u0628\u0631", "\u062F\u064A\u0633\u0645\u0628\u0631"];
-  function MonthList({ rows, renderRow }) {
-    const groups = [];
-    rows.forEach((r) => {
-      const m = (r.date || "").slice(0, 7);
-      const g = groups.find((x) => x.m === m);
-      if (g) g.items.push(r);
-      else groups.push({ m, items: [r] });
-    });
-    const now = /* @__PURE__ */ new Date();
-    const cur = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
-    const defaultOpen = groups.some((g) => g.m === cur) ? cur : groups.length ? groups[groups.length - 1].m : "";
-    const [open, setOpen] = useState(defaultOpen);
-    return /* @__PURE__ */ jsx(Fragment2, { children: groups.map((g) => {
-      const sum = g.items.reduce((acc, r) => acc + r.amount, 0);
-      const mi = parseInt(g.m.slice(5, 7), 10) - 1;
-      const label = (MONTH_NAMES2[mi] || g.m) + " " + g.m.slice(0, 4);
-      const isOpen = open === g.m;
-      return /* @__PURE__ */ jsxs("div", { className: "vs-month", children: [
-        /* @__PURE__ */ jsxs("button", { type: "button", className: "vs-month-head", onClick: () => setOpen(isOpen ? "" : g.m), children: [
-          /* @__PURE__ */ jsxs("span", { children: [
-            label,
-            " (",
-            g.items.length,
-            ")"
-          ] }),
-          /* @__PURE__ */ jsxs("span", { children: [
-            fmt(sum),
-            " \u062C.\u0645 ",
-            isOpen ? "\u25BE" : "\u25C2"
-          ] })
-        ] }),
-        isOpen && /* @__PURE__ */ jsx("ul", { className: "vs-log", children: g.items.map((r) => renderRow(r)) })
-      ] }, g.m);
-    }) });
-  }
-  function AccountsTab({ store, fig }) {
-    const [sec, setSec] = useState("print");
-    const logs = store.logs;
-    const setLogs = (patch) => store.setLogs({ ...logs, ...patch });
-    const secs = [
-      { id: "print", label: "\u0627\u0644\u0645\u0637\u0628\u0639\u0629" },
-      { id: "flash", label: "\u0627\u0644\u0641\u0644\u0627\u0634\u0627\u062A" },
-      { id: "fathy", label: "\u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A" },
-      { id: "mohamed", label: "\u0645\u062D\u0645\u062F" }
-    ];
-    const seedRow = (sr, shape, settleKey) => {
-      const r = sr.row;
-      const label = shape === "pay" ? String(r[2] || "") : shape === "item" ? String(r[1] || "") : String(r[3] || "");
-      const amount = shape === "pay" ? Number(r[1]) || 0 : Number(r[2]) || 0;
-      const qty = shape === "flash" ? Number(r[1]) || 0 : 0;
-      return /* @__PURE__ */ jsx(
-        LogRow,
-        {
-          date: String(r[0]),
-          label,
-          amount,
-          qtyLabel: qty > 0 ? String(qty) + " \u0642\u0637\u0639\u0629" : "",
-          qty,
-          editable: true,
-          withQty: shape === "flash",
-          noteLabel: shape === "item" ? "\u0627\u0644\u0628\u0646\u062F" : void 0,
-          settled: settleKey === "extras" ? !!(logs.extrasSettled || {})[sr.key] : void 0,
-          onToggleSettled: settleKey === "extras" ? () => setLogs({ extrasSettled: { ...logs.extrasSettled || {}, [sr.key]: !(logs.extrasSettled || {})[sr.key] } }) : void 0,
-          onSave: (v) => {
-            const row = shape === "pay" ? [v.date, v.amount, v.note] : shape === "item" ? [v.date, v.note || label, v.amount] : [v.date, v.qty, v.amount, v.note];
-            setLogs(editSeed(logs, sr.key, row));
-          },
-          onDelete: () => setLogs(deleteSeed(logs, sr.key))
-        },
-        sr.key
-      );
-    };
-    const userRow = (r, i, list, key, shape) => {
-      const label = shape === "pay" ? String(r[2] || "") : String(r[1] || "");
-      const amount = shape === "pay" ? Number(r[1]) || 0 : Number(r[2]) || 0;
-      const uKey = key === "extras" ? "ue" + i : "";
-      return /* @__PURE__ */ jsx(
-        LogRow,
-        {
-          date: String(r[0]),
-          label,
-          amount,
-          editable: true,
-          noteLabel: shape === "item" ? "\u0627\u0644\u0628\u0646\u062F" : void 0,
-          settled: key === "extras" ? !!(logs.extrasSettled || {})[uKey] : void 0,
-          onToggleSettled: key === "extras" ? () => setLogs({ extrasSettled: { ...logs.extrasSettled || {}, [uKey]: !(logs.extrasSettled || {})[uKey] } }) : void 0,
-          onSave: (v) => {
-            const next = list.slice();
-            next[i] = shape === "pay" ? [v.date, v.amount, v.note] : [v.date, v.note || label, v.amount];
-            setLogs({ [key]: next });
-          },
-          onDelete: () => setLogs({ [key]: list.filter((_, k) => k !== i) })
-        },
-        "u" + i
-      );
-    };
-    return /* @__PURE__ */ jsxs(Fragment2, { children: [
-      /* @__PURE__ */ jsx("div", { className: "vs-seg", role: "tablist", "aria-label": "\u0627\u0644\u062D\u0633\u0627\u0628\u0627\u062A", children: secs.map((s) => /* @__PURE__ */ jsx(
-        "button",
-        {
-          type: "button",
-          role: "tab",
-          "aria-selected": sec === s.id,
-          className: "vs-seg-btn",
-          onClick: () => setSec(s.id),
-          children: s.label
-        },
-        s.id
-      )) }),
-      sec === "print" && /* @__PURE__ */ jsxs(Fragment2, { children: [
-        /* @__PURE__ */ jsxs(Group, { label: "\u062D\u0633\u0627\u0628 \u0627\u0644\u0623\u062C\u0644 \u0645\u0639 \u0627\u0644\u0645\u0637\u0628\u0639\u0629", heading: true, children: [
-          /* @__PURE__ */ jsx(Kv, { label: "\u062A\u0643\u0644\u0641\u0629 \u0637\u0628\u0627\u0639\u0629 \u0627\u0644\u062D\u062C\u0648\u0632\u0627\u062A \u0627\u0644\u0645\u062A\u0635\u0648\u0651\u0631\u0629", value: fmt(fig.printCost) + " \u062C.\u0645" }),
-          /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0645\u062F\u0641\u0648\u0639 \u0644\u0644\u0645\u0637\u0628\u0639\u0629", value: fmt(fig.printPaid) + " \u062C.\u0645" }),
-          /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0645\u062A\u0628\u0642\u064A \u0644\u0644\u0645\u0637\u0628\u0639\u0629", value: fmt(fig.printRemaining) + " \u062C.\u0645", red: fig.printRemaining > 0 })
-        ] }),
-        /* @__PURE__ */ jsxs(Group, { label: "\u0627\u0644\u062F\u0641\u0639\u0627\u062A", children: [
-          /* @__PURE__ */ jsxs("ul", { className: "vs-log", children: [
-            seedRows(store.seed.printPayments, "pp", logs).map((sr) => seedRow(sr, "pay")),
-            logs.printPays.map((r, i) => userRow(r, i, logs.printPays, "printPays", "pay"))
-          ] }),
-          /* @__PURE__ */ jsx(AddEntry, { title: "\uFF0B \u0633\u062C\u0651\u0644 \u062F\u0641\u0639\u0629 \u0644\u0644\u0645\u0637\u0628\u0639\u0629", onAdd: (v) => setLogs({ printPays: logs.printPays.concat([[v.date, v.amount, v.note]]) }) })
-        ] }),
-        /* @__PURE__ */ jsx(Group, { label: "\u0627\u0644\u0633\u064A\u0634\u0646\u0627\u062A \u0627\u0644\u0645\u062D\u0633\u0648\u0628\u0629 \u0644\u0644\u0645\u0637\u0628\u0639\u0629 (" + fig.printDays.length + ")", children: /* @__PURE__ */ jsx(MonthList, { rows: fig.printDays, renderRow: (d) => /* @__PURE__ */ jsx(LogRow, { date: d.date, label: d.label, amount: d.amount }, d.key) }) }),
-        /* @__PURE__ */ jsxs(Group, { label: "\u0645\u0635\u0627\u0631\u064A\u0641 \u0625\u0636\u0627\u0641\u064A\u0629 \u0644\u0644\u0645\u0637\u0628\u0639\u0629 (\u0645\u0634 \u0641\u0644\u0627\u0634\u0627\u062A)", children: [
-          /* @__PURE__ */ jsxs("ul", { className: "vs-log", children: [
-            seedRows(store.seed.printExtras, "pe", logs).map((sr) => seedRow(sr, "item", "extras")),
-            (logs.extras || []).map((r, i) => userRow(r, i, logs.extras || [], "extras", "item"))
-          ] }),
-          /* @__PURE__ */ jsx(Kv, { label: "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0645\u0635\u0627\u0631\u064A\u0641 \u0627\u0644\u0625\u0636\u0627\u0641\u064A\u0629", value: fmt(fig.printExtrasTotal) + " \u062C.\u0645" }),
-          /* @__PURE__ */ jsx(AddEntry, { title: "\uFF0B \u0633\u062C\u0651\u0644 \u0645\u0635\u0631\u0648\u0641 \u0625\u0636\u0627\u0641\u064A", noteLabel: "\u0627\u0644\u0628\u0646\u062F", onAdd: (v) => setLogs({ extras: (logs.extras || []).concat([[v.date, v.note || "\u0645\u0635\u0631\u0648\u0641", v.amount]]) }) })
-        ] })
-      ] }),
-      sec === "flash" && /* @__PURE__ */ jsxs(Fragment2, { children: [
-        /* @__PURE__ */ jsxs(Group, { label: "\u0635\u0646\u062F\u0648\u0642 \u0627\u0644\u0641\u0644\u0627\u0634\u0627\u062A", heading: true, children: [
-          /* @__PURE__ */ jsx(Kv, { label: "\u0641\u0644\u0648\u0633 \u0627\u0644\u0641\u0644\u0627\u0634\u0627\u062A \u0645\u0646 \u0627\u0644\u062D\u062C\u0648\u0632\u0627\u062A", value: fmt(fig.flashFund) + " \u062C.\u0645" }),
-          /* @__PURE__ */ jsx(Kv, { label: "\u0645\u0634\u062A\u0631\u064A\u0627\u062A \u0627\u0644\u0641\u0644\u0627\u0634\u0627\u062A", value: fmt(fig.flashSpent) + " \u062C.\u0645" }),
-          /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0645\u062A\u0628\u0642\u064A \u0641\u064A \u0627\u0644\u0635\u0646\u062F\u0648\u0642", value: fmt(fig.flashBox) + " \u062C.\u0645" }),
-          /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0645\u062E\u0632\u0648\u0646", value: String(fig.flashStock) + " \u0642\u0637\u0639\u0629", red: fig.flashStock <= 3 })
-        ] }),
-        /* @__PURE__ */ jsxs(Group, { label: "\u0645\u0634\u062A\u0631\u064A\u0627\u062A \u0627\u0644\u0641\u0644\u0627\u0634\u0627\u062A", children: [
-          /* @__PURE__ */ jsxs("ul", { className: "vs-log", children: [
-            seedRows(store.seed.flashPurchases, "fb", logs).map((sr) => seedRow(sr, "flash")),
-            logs.flashBuys.map((r, i) => /* @__PURE__ */ jsx(
-              LogRow,
-              {
-                date: String(r[0]),
-                label: String(r[3] || ""),
-                qtyLabel: Number(r[1]) > 0 ? String(r[1]) + " \u0642\u0637\u0639\u0629" : "",
-                amount: Number(r[2]) || 0,
-                editable: true,
-                withQty: true,
-                qty: Number(r[1]) || 0,
-                onSave: (v) => {
-                  const next = logs.flashBuys.slice();
-                  next[i] = [v.date, v.qty, v.amount, v.note];
-                  setLogs({ flashBuys: next });
-                },
-                onDelete: () => setLogs({ flashBuys: logs.flashBuys.filter((_, k) => k !== i) })
-              },
-              "u" + i
-            ))
-          ] }),
-          /* @__PURE__ */ jsx(AddEntry, { title: "\uFF0B \u0633\u062C\u0651\u0644 \u0634\u0631\u0627\u0621 \u0641\u0644\u0627\u0634\u0627\u062A", withQty: true, onAdd: (v) => setLogs({ flashBuys: logs.flashBuys.concat([[v.date, v.qty, v.amount, v.note]]) }) })
-        ] })
-      ] }),
-      sec === "fathy" && /* @__PURE__ */ jsxs(Fragment2, { children: [
-        /* @__PURE__ */ jsxs(Group, { label: "\u062D\u0633\u0627\u0628 \u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A (\u0627\u0644\u0645\u0627\u0644\u0643)", heading: true, children: [
-          /* @__PURE__ */ jsx(Kv, { label: "\u0631\u0633\u0648\u0645 \u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A (\u062D\u062C\u0648\u0632\u0627\u062A \u0627\u062A\u0635\u0648\u0651\u0631\u062A)", value: fmt(fig.fathyDue) + " \u062C.\u0645" }),
-          /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0645\u062F\u0641\u0648\u0639 \u0644\u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A", value: fmt(fig.fathyPaid) + " \u062C.\u0645" }),
-          /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0645\u062A\u0628\u0642\u064A \u0644\u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A", value: fmt(fig.fathyRemaining) + " \u062C.\u0645", red: fig.fathyRemaining > 0 })
-        ] }),
-        /* @__PURE__ */ jsxs(Group, { label: "\u0627\u0644\u062F\u0641\u0639\u0627\u062A", children: [
-          /* @__PURE__ */ jsxs("ul", { className: "vs-log", children: [
-            seedRows(store.seed.fathyPayments, "fp", logs).map((sr) => seedRow(sr, "pay")),
-            logs.fathyPays.map((r, i) => userRow(r, i, logs.fathyPays, "fathyPays", "pay"))
-          ] }),
-          /* @__PURE__ */ jsx(AddEntry, { title: "\uFF0B \u0633\u062C\u0651\u0644 \u062F\u0641\u0639\u0629 \u0644\u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A", onAdd: (v) => setLogs({ fathyPays: logs.fathyPays.concat([[v.date, v.amount, v.note]]) }) })
-        ] }),
-        /* @__PURE__ */ jsx(Group, { label: "\u0627\u0644\u0633\u064A\u0634\u0646\u0627\u062A \u0627\u0644\u0645\u062D\u0633\u0648\u0628\u0629 \u0644\u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A (" + fig.fathyDays.length + ")", children: /* @__PURE__ */ jsx(MonthList, { rows: fig.fathyDays, renderRow: (d) => /* @__PURE__ */ jsx(
-          LogRow,
-          {
-            date: d.date,
-            label: d.label,
-            amount: d.amount,
-            excluded: false,
-            excludeLabel: "\u0645\u0627\u062A\u0633\u062D\u0628\u0647\u0627\u0634",
-            onToggleExcluded: () => setLogs({ fathyExcluded: { ...logs.fathyExcluded || {}, [d.key]: true } })
-          },
-          d.key
-        ) }) }),
-        /* @__PURE__ */ jsxs(Group, { label: "\u0623\u064A\u0627\u0645 \u0628\u062F\u0648\u0646 \u0631\u0633\u0648\u0645 \u0641\u062A\u062D\u064A (" + fig.fathyFreeDays.length + ")", children: [
-          fig.fathyFreeDays.length === 0 && /* @__PURE__ */ jsx("p", { className: "vs-empty", children: "\u0645\u0641\u064A\u0634 \u0623\u064A\u0627\u0645 \u0628\u062F\u0648\u0646 \u0631\u0633\u0648\u0645." }),
-          /* @__PURE__ */ jsx(
-            MonthList,
-            {
-              rows: fig.fathyFreeDays,
-              renderRow: (d) => /* @__PURE__ */ jsx(
-                LogRow,
-                {
-                  date: d.date,
-                  label: d.label + (d.viaFree ? " \xB7 \u0628\u062F\u0648\u0646 \u062E\u0635\u0648\u0645\u0627\u062A" : ""),
-                  amount: d.amount,
-                  excluded: true,
-                  includeLabel: "\u0627\u0633\u062D\u0628\u0647\u0627 \u062A\u0627\u0646\u064A",
-                  onToggleExcluded: !d.viaFree ? () => setLogs({ fathyExcluded: { ...logs.fathyExcluded || {}, [d.key]: false } }) : void 0
-                },
-                d.key
-              )
-            }
-          )
-        ] })
-      ] }),
-      sec === "mohamed" && /* @__PURE__ */ jsxs(Fragment2, { children: [
-        /* @__PURE__ */ jsxs(Group, { label: "\u062D\u0633\u0627\u0628 \u0645\u062D\u0645\u062F (\u0627\u0644\u0645\u0635\u0648\u0631)", heading: true, children: [
-          /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0645\u0633\u062A\u062D\u0642 \u0644\u0645\u062D\u0645\u062F (\u0623\u064A\u0627\u0645 \u063A\u064A\u0631 \u0645\u062D\u0633\u0648\u0628\u0629)", value: fmt(fig.mohamedDue) + " \u062C.\u0645" }),
-          /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0645\u062F\u0641\u0648\u0639 \u0644\u0645\u062D\u0645\u062F", value: fmt(fig.mohamedPaid) + " \u062C.\u0645" }),
-          /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0645\u062A\u0628\u0642\u064A \u0644\u0645\u062D\u0645\u062F", value: fmt(fig.mohamedRemaining) + " \u062C.\u0645", red: fig.mohamedRemaining > 0 })
-        ] }),
-        /* @__PURE__ */ jsxs(Group, { label: "\u0623\u064A\u0627\u0645 \u0627\u0644\u062A\u0635\u0648\u064A\u0631", children: [
-          /* @__PURE__ */ jsx("ul", { className: "vs-log", children: /* @__PURE__ */ jsx(
-            LogRow,
-            {
-              date: store.seed.mohamedOpening.date,
-              label: store.seed.mohamedOpening.label,
-              amount: store.seed.mohamedOpening.amount,
-              settled: logs.openingSettled,
-              onToggleSettled: () => setLogs({ openingSettled: !logs.openingSettled })
-            }
-          ) }),
-          /* @__PURE__ */ jsx(MonthList, { rows: fig.mohamedDays, renderRow: (d) => {
-            const isManual = d.key.indexOf("lx") === 0;
-            const isSeedExtra = d.key.indexOf("sx") === 0;
-            const j3 = isManual ? parseInt(d.key.slice(2), 10) : -1;
-            return /* @__PURE__ */ jsx(
-              LogRow,
-              {
-                date: d.date,
-                label: d.label,
-                amount: d.amount,
-                settled: d.settled,
-                excluded: d.excluded,
-                onToggleSettled: () => setLogs({ mSettled: { ...logs.mSettled, [d.key]: !d.settled } }),
-                onToggleExcluded: d.bookingId ? () => setLogs({ mExcluded: { ...logs.mExcluded || {}, [d.key]: !d.excluded } }) : void 0,
-                editable: isManual || isSeedExtra,
-                noteLabel: "\u0627\u0644\u0628\u064A\u0627\u0646",
-                onSave: isManual ? (v) => {
-                  const next = logs.mDays.slice();
-                  next[j3] = [v.date, v.note || "\u0642\u0627\u0639\u0629 \u0641\u0642\u0637", v.amount, d.settled ? 1 : 0];
-                  setLogs({ mDays: next });
-                } : isSeedExtra ? (v) => {
-                  setLogs(editSeed(logs, d.key, [v.date, v.note || d.label, v.amount]));
-                } : void 0,
-                onDelete: isManual ? () => setLogs({ mDays: logs.mDays.filter((_, k) => k !== j3) }) : isSeedExtra ? () => setLogs(deleteSeed(logs, d.key)) : void 0
-              },
-              d.key
-            );
-          } }),
-          /* @__PURE__ */ jsx(
-            AddEntry,
-            {
-              title: "\uFF0B \u0633\u062C\u0651\u0644 \u064A\u0648\u0645 \u064A\u062F\u0648\u064A (\u0642\u0627\u0639\u0629 \u0641\u0642\u0637 \u0648\u063A\u064A\u0631\u0647\u0627)",
-              noteLabel: "\u0627\u0644\u0628\u064A\u0627\u0646",
-              onAdd: (v) => setLogs({ mDays: logs.mDays.concat([[v.date, v.note || "\u0642\u0627\u0639\u0629 \u0641\u0642\u0637", v.amount, 0]]) })
-            }
-          )
-        ] }),
-        /* @__PURE__ */ jsxs(Group, { label: "\u0627\u0644\u062F\u0641\u0639\u0627\u062A \u0644\u0645\u062D\u0645\u062F", children: [
-          /* @__PURE__ */ jsx("ul", { className: "vs-log", children: logs.mPays.map((r, i) => userRow(r, i, logs.mPays, "mPays", "pay")) }),
-          logs.mPays.length === 0 && /* @__PURE__ */ jsx("p", { className: "vs-empty", children: "\u0645\u0641\u064A\u0634 \u062F\u0641\u0639\u0627\u062A \u0645\u0633\u062C\u0644\u0629 \u0644\u0645\u062D\u0645\u062F \u0644\u0633\u0647." }),
-          /* @__PURE__ */ jsx(AddEntry, { title: "\uFF0B \u0633\u062C\u0651\u0644 \u062F\u0641\u0639\u0629 \u0644\u0645\u062D\u0645\u062F", onAdd: (v) => setLogs({ mPays: logs.mPays.concat([[v.date, v.amount, v.note]]) }) })
-        ] })
       ] })
     ] });
   }
