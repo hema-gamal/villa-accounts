@@ -15322,7 +15322,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
 
   // src/receipt.tsx
   function drawReceipt(b) {
-    const W = 900, H6 = 1180;
+    const W = 900, H6 = 1300;
     const c = document.createElement("canvas");
     c.width = W;
     c.height = H6;
@@ -15335,13 +15335,13 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     x.direction = "rtl";
     x.textAlign = "center";
     x.font = '700 54px -apple-system, "Segoe UI", Arial, sans-serif';
-    x.fillText("\u0641\u064A\u0644\u0627 \u0633\u0639\u0648\u062F\u064A", W / 2, 78);
+    x.fillText("iBrahiim Photography", W / 2, 78);
     x.font = '400 30px -apple-system, "Segoe UI", Arial, sans-serif';
     x.fillText("\u0625\u064A\u0635\u0627\u0644 \u062D\u062C\u0632", W / 2, 128);
     const rows = [
       ["\u0627\u0644\u0639\u0645\u064A\u0644", b.client || "\u2014"],
       ["\u0627\u0644\u062A\u0627\u0631\u064A\u062E", fmtDateAr(b.date)],
-      ["\u0627\u0644\u0642\u0627\u0639\u0629", b.hall || "\u2014"],
+      ...b.hall ? [["\u0627\u0644\u0642\u0627\u0639\u0629", b.hall]] : [],
       ["\u0627\u0644\u0628\u0627\u0643\u062F\u062C", b.pkg],
       ["\u0627\u0644\u0633\u0639\u0631", fmt(b.price) + " \u062C.\u0645"],
       ["\u0627\u0644\u0645\u062F\u0641\u0648\u0639", fmt(b.dep) + " \u062C.\u0645"],
@@ -15375,7 +15375,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     return c.toDataURL("image/png");
   }
   function receiptText(b) {
-    return "\u0625\u064A\u0635\u0627\u0644 \u062D\u062C\u0632 \u2014 \u0641\u064A\u0644\u0627 \u0633\u0639\u0648\u062F\u064A\n\u0627\u0644\u0639\u0645\u064A\u0644: " + (b.client || "\u2014") + "\n\u0627\u0644\u062A\u0627\u0631\u064A\u062E: " + fmtDateAr(b.date) + "\n\u0627\u0644\u0642\u0627\u0639\u0629: " + (b.hall || "\u2014") + "\n\u0627\u0644\u0628\u0627\u0643\u062F\u062C: " + b.pkg + "\n\u0627\u0644\u0633\u0639\u0631: " + fmt(b.price) + " \u062C.\u0645\n\u0627\u0644\u0645\u062F\u0641\u0648\u0639: " + fmt(b.dep) + " \u062C.\u0645\n\u0627\u0644\u0628\u0627\u0642\u064A: " + fmt(remainingOf(b)) + " \u062C.\u0645\n\u0627\u0644\u062A\u0633\u0644\u064A\u0645 \u0627\u0644\u0645\u062A\u0648\u0642\u0639: " + fmtDateAr(deliveryDate(b)) + "\n\u0634\u0643\u0631\u064B\u0627 \u0644\u062A\u0639\u0627\u0645\u0644\u0643\u0645 \u0645\u0639\u0646\u0627";
+    return "\u0625\u064A\u0635\u0627\u0644 \u062D\u062C\u0632 \u2014 iBrahiim Photography\n\u0627\u0644\u0639\u0645\u064A\u0644: " + (b.client || "\u2014") + "\n\u0627\u0644\u062A\u0627\u0631\u064A\u062E: " + fmtDateAr(b.date) + "\n" + (b.hall ? "\u0627\u0644\u0642\u0627\u0639\u0629: " + b.hall + "\n" : "") + "\u0627\u0644\u0628\u0627\u0643\u062F\u062C: " + b.pkg + "\n\u0627\u0644\u0633\u0639\u0631: " + fmt(b.price) + " \u062C.\u0645\n\u0627\u0644\u0645\u062F\u0641\u0648\u0639: " + fmt(b.dep) + " \u062C.\u0645\n\u0627\u0644\u0628\u0627\u0642\u064A: " + fmt(remainingOf(b)) + " \u062C.\u0645\n\u0627\u0644\u062A\u0633\u0644\u064A\u0645 \u0627\u0644\u0645\u062A\u0648\u0642\u0639: " + fmtDateAr(deliveryDate(b)) + "\n\u0634\u0643\u0631\u064B\u0627 \u0644\u062A\u0639\u0627\u0645\u0644\u0643\u0645 \u0645\u0639\u0646\u0627";
   }
   function ReceiptPanel({ b, onClose }) {
     const [img, setImg] = useState("");
