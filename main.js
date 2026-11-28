@@ -14391,10 +14391,10 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     const [ratesRaw, setRatesRaw, ratesSaved] = useLocalState("vsa.rates.v1", DEFAULT_RATES);
     const [edits, setEdits, editsSaved] = useLocalState("vsa.edits.v1", {});
     const [deleted, setDeleted, delSaved] = useLocalState("vsa.deleted.v1", []);
-    const [n26, setN26, n26Saved] = useLocalState("vsa.n26.v1", []);
-    const [n27a, setN27a, n27aSaved] = useLocalState("vsa.n27a.v1", []);
-    const [n27b, setN27b, n27bSaved] = useLocalState("vsa.n27b.v1", []);
-    const [n28, setN28, n28Saved] = useLocalState("vsa.n28.v1", []);
+    const [n26, setN26, n26Saved] = useLocalState("vsa.n26.v2", []);
+    const [n27a, setN27a, n27aSaved] = useLocalState("vsa.n27a.v2", []);
+    const [n27b, setN27b, n27bSaved] = useLocalState("vsa.n27b.v2", []);
+    const [n28, setN28, n28Saved] = useLocalState("vsa.n28.v2", []);
     const [logs, setLogs, logsSaved] = useLocalState("vsa.logs.v1", EMPTY_LOGS);
     const [themeRaw, setThemeRaw, themeSaved] = useLocalState("vsa.theme.v2", "light");
     const [seedState, setSeedState, seedSaved] = useLocalState("vsa.seedraw.v1", EMPTY_SEED);
@@ -14478,15 +14478,43 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
         return "\u0627\u0644\u0646\u0635 \u062F\u0647 \u0645\u0634 \u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629 \u0635\u062D\u064A\u062D\u0629.";
       }
       if (!d || d.v !== 1 && d.v !== 2 || !Array.isArray(d.bookings)) return "\u0627\u0644\u0646\u0635 \u062F\u0647 \u0645\u0634 \u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629 \u0635\u062D\u064A\u062D\u0629.";
-      if (d.v === 2 && d.seedRaw) setSeedState({ ...EMPTY_SEED, ...d.seedRaw });
+      const rawSeed = d.v === 2 && d.seedRaw ? { ...EMPTY_SEED, ...d.seedRaw } : EMPTY_SEED;
+      if (d.v === 2 && d.seedRaw) setSeedState(rawSeed);
       if (d.rates) setRatesRaw({ ...DEFAULT_RATES, ...d.rates });
-      setEdits({});
-      setDeleted([]);
+      const seedById = {};
+      (rawSeed.bookings || []).forEach((r) => {
+        seedById["b" + r[0]] = r;
+      });
+      const seen = {};
+      const presentSeed = {};
+      const newEdits = {};
       const fresh = { "26": [], "27a": [], "27b": [], "28": [] };
       d.bookings.forEach((b) => {
         if (!b || typeof b.date !== "string" || !b.date) return;
+        const bid = typeof b.id === "string" ? b.id : "";
+        if (bid && seen[bid]) return;
+        if (bid) seen[bid] = true;
+        const seedRow = bid ? seedById[bid] : void 0;
+        if (seedRow) {
+          presentSeed[bid] = true;
+          const base = decodeSeed(seedRow);
+          const diff = {};
+          Object.keys(base).forEach((k) => {
+            if (k === "id") return;
+            if (JSON.stringify(base[k]) !== JSON.stringify(b[k])) diff[k] = b[k];
+          });
+          if (Object.keys(diff).length) newEdits[bid] = diff;
+          return;
+        }
         fresh[newBucket(b.date)].push(encodeNew(b));
       });
+      const newDeleted = [];
+      (rawSeed.bookings || []).forEach((r) => {
+        const id2 = "b" + r[0];
+        if (!presentSeed[id2]) newDeleted.push(id2);
+      });
+      setEdits(newEdits);
+      setDeleted(newDeleted);
       setN26(fresh["26"]);
       setN27a(fresh["27a"]);
       setN27b(fresh["27b"]);
