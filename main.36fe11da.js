@@ -14367,6 +14367,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     exp: [],
     gam3: {},
     mSettled: {},
+    mExcluded: {},
     openingSettled: false,
     seedEdits: {},
     seedDeleted: []
@@ -14557,6 +14558,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     const { bookings, rates, logs, seed } = store;
     let printCost = 0, flashFund = 0, fathyDue = 0, ibrahimShare = 0, flashUsedAfterOpening = 0;
     const mohamedDays = [];
+    const fathyDays = [];
     const sum = (rows, idx) => (rows || []).reduce((t, r) => t + (Number(r[idx]) || 0), 0);
     const eff = (rows, prefix) => rows.map((r, i) => (logs.seedEdits || {})[prefix + i] || r).filter((_, i) => (logs.seedDeleted || []).indexOf(prefix + i) === -1);
     bookings.forEach((b) => {
@@ -14564,20 +14566,28 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
       if (b.shot) {
         printCost += d.printing;
         fathyDue += d.fathy;
+        if (d.fathy > 0) fathyDays.push({
+          key: b.id,
+          date: b.date,
+          label: (b.hall ? b.hall + " - " : "") + b.pkg + (b.client ? " - " + b.client : ""),
+          amount: d.fathy
+        });
       }
       flashFund += d.flash;
       ibrahimShare += netOf(b, rates);
       if (b.shot && b.date > "2026-11-23") flashUsedAfterOpening += 1;
-      if (b.shooter === "\u0645\u062D\u0645\u062F") {
+      const mCharge = b.shooter === "\u0645\u062D\u0645\u062F" ? d.photog : b.shot && b.shooter === "\u0642\u0627\u0639\u0629" ? d.hall : 0;
+      if (mCharge > 0) {
         const isSeed = b.id.charAt(0) === "b";
         const settled = logs.mSettled[b.id] !== void 0 ? logs.mSettled[b.id] : isSeed;
         mohamedDays.push({
           key: b.id,
           date: b.date,
           label: (b.hall ? b.hall + " - " : "") + b.pkg,
-          amount: d.photog,
+          amount: mCharge,
           settled,
-          bookingId: b.id
+          bookingId: b.id,
+          excluded: !!(logs.mExcluded || {})[b.id]
         });
       }
     });
@@ -14604,10 +14614,11 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
       });
     });
     mohamedDays.sort((a, b) => a.date < b.date ? -1 : 1);
+    fathyDays.sort((a, b) => a.date < b.date ? -1 : 1);
     const opening = logs.openingSettled ? 0 : seed.mohamedOpening.amount;
     let mohamedDue = opening;
     mohamedDays.forEach((d) => {
-      if (!d.settled) mohamedDue += d.amount;
+      if (!d.settled && !d.excluded) mohamedDue += d.amount;
     });
     const printPaid = sum(eff(seed.printPayments, "pp"), 1) + sum(logs.printPays, 1);
     const fathyPaid = sum(eff(seed.fathyPayments, "fp"), 1) + sum(logs.fathyPays, 1);
@@ -14628,6 +14639,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
       fathyDue,
       fathyPaid,
       fathyRemaining: fathyDue - fathyPaid,
+      fathyDays,
       mohamedDays,
       mohamedDue,
       mohamedPaid,
@@ -15245,6 +15257,17 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
         /* @__PURE__ */ jsxs("label", { className: "vs-check", children: [
           /* @__PURE__ */ jsx("input", { type: "checkbox", checked: b.free, onChange: (e6) => set({ free: e6.target.checked }) }),
           " \u0628\u062F\u0648\u0646 \u062E\u0635\u0648\u0645\u0627\u062A"
+        ] }),
+        !isNew && (b.shooter === "\u0642\u0627\u0639\u0629" || b.shooter === "\u0645\u062D\u0645\u062F") && /* @__PURE__ */ jsxs("label", { className: "vs-check", children: [
+          /* @__PURE__ */ jsx(
+            "input",
+            {
+              type: "checkbox",
+              checked: !!(store.logs.mExcluded || {})[b.id],
+              onChange: (ev) => store.setLogs({ ...store.logs, mExcluded: { ...store.logs.mExcluded || {}, [b.id]: ev.target.checked } })
+            }
+          ),
+          " \u0645\u0627 \u064A\u062A\u062D\u0633\u0628\u0634 \u0644\u0645\u062D\u0645\u062F (\u0645\u0635\u0648\u0631 \u062A\u0627\u0646\u064A)"
         ] })
       ] }),
       /* @__PURE__ */ jsx(Field, { label: "\u0645\u0644\u0627\u062D\u0638\u0627\u062A", children: /* @__PURE__ */ jsx(TextInput, { value: b.notes, onChange: (v) => set({ notes: v }), placeholder: "\u0627\u062E\u062A\u064A\u0627\u0631\u064A" }) }),
@@ -15254,7 +15277,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
         /* @__PURE__ */ jsx(Kv, { label: "\u0628\u0627\u0643\u062F\u062C \u0627\u0644\u0637\u0628\u0627\u0639\u0629", value: fmt(d.printing) }),
         /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0641\u0644\u0627\u0634\u0629", value: fmt(d.flash) }),
         /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u062A\u062C\u0647\u064A\u0632\u0627\u062A", value: fmt(d.equip) }),
-        /* @__PURE__ */ jsx(Kv, { label: "\u0623\u062C\u0631 \u0645\u062D\u0645\u062F", value: fmt(d.photog) }),
+        /* @__PURE__ */ jsx(Kv, { label: "\u0623\u062C\u0631 \u0645\u062D\u0645\u062F", value: fmt((store.logs.mExcluded || {})[b.id] ? 0 : b.shooter === "\u0645\u062D\u0645\u062F" ? d.photog : b.shot && b.shooter === "\u0642\u0627\u0639\u0629" ? d.hall : 0) }),
         /* @__PURE__ */ jsx(Kv, { label: "\u0635\u0627\u0641\u064A \u0627\u0644\u0631\u0628\u062D", value: fmt(b.price - d.fathy - d.hall - d.printing - d.flash - d.equip - d.photog) + " \u062C.\u0645" }),
         /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0628\u0627\u0642\u064A \u0645\u0646 \u0627\u0644\u0639\u0645\u064A\u0644", value: fmt(Math.max(0, b.price - b.dep)) + " \u062C.\u0645" })
       ] }),
@@ -15342,7 +15365,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
         }
       ) });
     }
-    return /* @__PURE__ */ jsxs("li", { children: [
+    return /* @__PURE__ */ jsxs("li", { style: props.excluded ? { opacity: 0.45 } : void 0, children: [
       /* @__PURE__ */ jsx("span", { className: "vs-log-date", children: props.date || "\u2014" }),
       /* @__PURE__ */ jsxs("span", { className: "vs-log-label", children: [
         props.qtyLabel ? props.qtyLabel + " " : "",
@@ -15356,6 +15379,15 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
           className: "vs-log-act " + (props.settled ? "vs-log-settled" : "vs-log-settle"),
           onClick: props.onToggleSettled,
           children: props.settled ? "\u0627\u062A\u062D\u0633\u0628\u062A \u2714" : "\u0627\u062D\u0633\u0628\u0647\u0627"
+        }
+      ),
+      props.onToggleExcluded && /* @__PURE__ */ jsx(
+        "button",
+        {
+          type: "button",
+          className: "vs-log-act " + (props.excluded ? "vs-log-settle" : "vs-log-exclude"),
+          onClick: props.onToggleExcluded,
+          children: props.excluded ? "\u0631\u062C\u0651\u0639\u0647 \u0644\u0645\u062D\u0645\u062F" : "\u0645\u0634 \u0644\u0645\u062D\u0645\u062F"
         }
       ),
       props.editable && props.onSave && !confirmDel && /* @__PURE__ */ jsx("button", { type: "button", className: "vs-log-act vs-log-edit", onClick: () => setEditing(true), children: "\u0639\u062F\u0651\u0644" }),
@@ -15500,7 +15532,8 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
             logs.fathyPays.map((r, i) => userRow(r, i, logs.fathyPays, "fathyPays", "pay"))
           ] }),
           /* @__PURE__ */ jsx(AddEntry, { title: "\uFF0B \u0633\u062C\u0651\u0644 \u062F\u0641\u0639\u0629 \u0644\u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A", onAdd: (v) => setLogs({ fathyPays: logs.fathyPays.concat([[v.date, v.amount, v.note]]) }) })
-        ] })
+        ] }),
+        /* @__PURE__ */ jsx(Group, { label: "\u0627\u0644\u0633\u064A\u0634\u0646\u0627\u062A \u0627\u0644\u0645\u062D\u0633\u0648\u0628\u0629 \u0644\u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A (" + fig.fathyDays.length + ")", children: /* @__PURE__ */ jsx("ul", { className: "vs-log", children: fig.fathyDays.map((d) => /* @__PURE__ */ jsx(LogRow, { date: d.date, label: d.label, amount: d.amount }, d.key)) }) })
       ] }),
       sec === "mohamed" && /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsxs(Group, { label: "\u062D\u0633\u0627\u0628 \u0645\u062D\u0645\u062F (\u0627\u0644\u0645\u0635\u0648\u0631)", heading: true, children: [
@@ -15531,7 +15564,9 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
                   label: d.label,
                   amount: d.amount,
                   settled: d.settled,
+                  excluded: d.excluded,
                   onToggleSettled: () => setLogs({ mSettled: { ...logs.mSettled, [d.key]: !d.settled } }),
+                  onToggleExcluded: d.bookingId ? () => setLogs({ mExcluded: { ...logs.mExcluded || {}, [d.key]: !d.excluded } }) : void 0,
                   editable: isManual || isSeedExtra,
                   noteLabel: "\u0627\u0644\u0628\u064A\u0627\u0646",
                   onSave: isManual ? (v) => {

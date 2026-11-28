@@ -730,3 +730,7 @@ button.vs-badge-btn:active {
   font-weight: 700;
   cursor: pointer;
 }
+.vs-log-act.vs-log-exclude {
+  background: var(--vs-red-soft);
+  color: var(--vs-red);
+}
