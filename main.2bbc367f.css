@@ -804,3 +804,13 @@ main.file-card {
   min-height: 100vh;
   min-height: 100dvh;
 }
+.vs-log li:has(.vs-log-settle + .vs-log-exclude) {
+  gap: 4px;
+}
+.vs-log li:has(.vs-log-settle + .vs-log-exclude) .vs-log-label {
+  flex-basis: 20%;
+}
+.vs-log li:has(.vs-log-settle + .vs-log-exclude) .vs-log-act {
+  padding: 8px 5px;
+  font-size: 12px;
+}

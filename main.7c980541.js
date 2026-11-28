@@ -14393,6 +14393,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     mSettled: {},
     mExcluded: {},
     fathyExcluded: {},
+    fathySettled: {},
     extrasSettled: {},
     collectedPrev: {},
     openingSettled: false,
@@ -14608,7 +14609,8 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
           key: b.id,
           date: b.date,
           label: fathyLabel,
-          amount: effFathy
+          amount: effFathy,
+          settled: !!(logs.fathySettled || {})[b.id]
         });
         else fathyFreeDays.push({
           key: b.id,
@@ -14668,7 +14670,11 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
       if (!d.settled && !d.excluded) mohamedDue += d.amount;
     });
     const printPaid = sum(eff(seed.printPayments, "pp"), 1) + sum(logs.printPays, 1);
-    const fathyPaid = sum(eff(seed.fathyPayments, "fp"), 1) + sum(logs.fathyPays, 1);
+    let fathySettledSum = 0;
+    fathyDays.forEach((d) => {
+      if (d.settled) fathySettledSum += d.amount;
+    });
+    const fathyPaid = sum(eff(seed.fathyPayments, "fp"), 1) + sum(logs.fathyPays, 1) + fathySettledSum;
     const mohamedPaid = sum(logs.mPays, 1);
     const flashSpent = sum(eff(seed.flashPurchases, "fb"), 2) + sum(logs.flashBuys, 2);
     const flashBoughtPieces = sum(logs.flashBuys, 1);
@@ -15060,9 +15066,11 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
             date: d.date,
             label: d.label,
             amount: d.amount,
+            settled: d.settled,
+            onToggleSettled: () => setLogs({ fathySettled: { ...logs.fathySettled || {}, [d.key]: !d.settled } }),
             excluded: false,
             excludeLabel: "\u0645\u0627\u062A\u0633\u062D\u0628\u0647\u0627\u0634",
-            onToggleExcluded: () => setLogs({ fathyExcluded: { ...logs.fathyExcluded || {}, [d.key]: true } })
+            onToggleExcluded: d.settled ? void 0 : () => setLogs({ fathyExcluded: { ...logs.fathyExcluded || {}, [d.key]: true } })
           },
           d.key
         ) }) }),
