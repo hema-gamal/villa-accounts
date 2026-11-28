@@ -116,6 +116,7 @@
   align-items: center;
   justify-content: center;
   gap: 3px;
+  position: relative;
   padding: 6px 2px;
   font-size: 10px;
   white-space: nowrap;
@@ -455,6 +456,7 @@
 }
 .vs-log li {
   display: flex;
+  flex-wrap: wrap;
   gap: 9px;
   padding: 10px 0;
   border-top: 0.5px solid var(--vs-line);
@@ -472,7 +474,7 @@
   font-variant-numeric: tabular-nums;
 }
 .vs-log-label {
-  flex: 1 1 auto;
+  flex: 1 1 35%;
   min-width: 0;
 }
 .vs-log-amt {
@@ -638,6 +640,7 @@
   align-items: center;
   justify-content: center;
   gap: 3px;
+  position: relative;
   border: 0;
   background: transparent;
   border-radius: 10px;
@@ -757,4 +760,13 @@ button.vs-badge-btn:active {
 }
 .vs-month .vs-log {
   margin-top: 4px;
+}
+.vs-dot {
+  position: absolute;
+  top: 5px;
+  inset-inline-start: calc(50% + 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--vs-red);
 }

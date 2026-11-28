@@ -14393,6 +14393,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     mSettled: {},
     mExcluded: {},
     fathyExcluded: {},
+    extrasSettled: {},
     openingSettled: false,
     seedEdits: {},
     seedDeleted: []
@@ -14670,12 +14671,23 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     const mohamedPaid = sum(logs.mPays, 1);
     const flashSpent = sum(eff(seed.flashPurchases, "fb"), 2) + sum(logs.flashBuys, 2);
     const flashBoughtPieces = sum(logs.flashBuys, 1);
-    const printExtrasTotal = sum(eff(seed.printExtras, "pe"), 2) + sum(logs.extras || [], 2);
+    let printExtrasTotal = 0;
+    seed.printExtras.forEach((r, i) => {
+      const key = "pe" + i;
+      if ((logs.seedDeleted || []).indexOf(key) !== -1) return;
+      if ((logs.extrasSettled || {})[key]) return;
+      const row = (logs.seedEdits || {})[key] || r;
+      printExtrasTotal += Number(row[2]) || 0;
+    });
+    (logs.extras || []).forEach((r, i) => {
+      if ((logs.extrasSettled || {})["ue" + i]) return;
+      printExtrasTotal += Number(r[2]) || 0;
+    });
     const gam3Paid = { ...seed.gam3eya.paid, ...logs.gam3 || {} };
     return {
       printCost,
       printPaid,
-      printRemaining: printCost - printPaid,
+      printRemaining: printCost - printPaid + printExtrasTotal,
       printExtrasTotal,
       flashFund,
       flashSpent,
@@ -14796,6 +14808,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     const mk = monthKeyOf(today);
     const monthBookings = store.bookings.filter((b) => monthKeyOf(b.date) === mk);
     const monthNet = monthBookings.reduce((t, b) => t + netOf(b, store.rates), 0);
+    const monthExp = monthBookings.reduce((t, b) => t + (b.price - (b.discount || 0) - netOf(b, store.rates)), 0);
     const monthRem = monthBookings.reduce((t, b) => t + remainingOf(b), 0);
     const monthShot = monthBookings.filter((b) => b.shot).length;
     const soon = store.bookings.filter((b) => b.date === today || b.date === tomorrow);
@@ -14836,6 +14849,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
         /* @__PURE__ */ jsx(Card, { label: "\u0639\u062F\u062F \u0627\u0644\u062D\u062C\u0648\u0632\u0627\u062A", value: String(monthBookings.length), sub: "\u0627\u062A\u0635\u0648\u0651\u0631 \u0645\u0646\u0647\u0627 " + monthShot }),
         /* @__PURE__ */ jsx(Card, { label: "\u0627\u0644\u0628\u0627\u0642\u064A \u0645\u0646 \u0627\u0644\u0634\u0647\u0631", value: fmt(monthRem) }),
         /* @__PURE__ */ jsx(Card, { label: "\u0635\u0627\u0641\u064A \u0631\u0628\u062D \u0627\u0644\u0634\u0647\u0631", value: fmt(monthNet) }),
+        /* @__PURE__ */ jsx(Card, { label: "\u0645\u0635\u0627\u0631\u064A\u0641 \u0627\u0644\u0634\u0647\u0631", value: fmt(monthExp) }),
         /* @__PURE__ */ jsx(Card, { label: "\u0641\u0644\u0648\u0633\u0643 \u0627\u0644\u0645\u062A\u0628\u0642\u064A\u0629", value: fmt(fig.ibrahimPocket), sub: "\u0628\u0639\u062F \u0627\u0644\u0645\u0633\u062D\u0648\u0628\u0627\u062A \u0648\u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062A" })
       ] }) }),
       /* @__PURE__ */ jsxs(Group, { label: "\u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0648\u0628\u0643\u0631\u0629", heading: true, children: [
@@ -15515,7 +15529,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
       { id: "fathy", label: "\u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A" },
       { id: "mohamed", label: "\u0645\u062D\u0645\u062F" }
     ];
-    const seedRow = (sr, shape) => {
+    const seedRow = (sr, shape, settleKey) => {
       const r = sr.row;
       const label = shape === "pay" ? String(r[2] || "") : shape === "item" ? String(r[1] || "") : String(r[3] || "");
       const amount = shape === "pay" ? Number(r[1]) || 0 : Number(r[2]) || 0;
@@ -15531,6 +15545,8 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
           editable: true,
           withQty: shape === "flash",
           noteLabel: shape === "item" ? "\u0627\u0644\u0628\u0646\u062F" : void 0,
+          settled: settleKey === "extras" ? !!(logs.extrasSettled || {})[sr.key] : void 0,
+          onToggleSettled: settleKey === "extras" ? () => setLogs({ extrasSettled: { ...logs.extrasSettled || {}, [sr.key]: !(logs.extrasSettled || {})[sr.key] } }) : void 0,
           onSave: (v) => {
             const row = shape === "pay" ? [v.date, v.amount, v.note] : shape === "item" ? [v.date, v.note || label, v.amount] : [v.date, v.qty, v.amount, v.note];
             setLogs(editSeed(logs, sr.key, row));
@@ -15543,6 +15559,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     const userRow = (r, i, list, key, shape) => {
       const label = shape === "pay" ? String(r[2] || "") : String(r[1] || "");
       const amount = shape === "pay" ? Number(r[1]) || 0 : Number(r[2]) || 0;
+      const uKey = key === "extras" ? "ue" + i : "";
       return /* @__PURE__ */ jsx(
         LogRow,
         {
@@ -15551,6 +15568,8 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
           amount,
           editable: true,
           noteLabel: shape === "item" ? "\u0627\u0644\u0628\u0646\u062F" : void 0,
+          settled: key === "extras" ? !!(logs.extrasSettled || {})[uKey] : void 0,
+          onToggleSettled: key === "extras" ? () => setLogs({ extrasSettled: { ...logs.extrasSettled || {}, [uKey]: !(logs.extrasSettled || {})[uKey] } }) : void 0,
           onSave: (v) => {
             const next = list.slice();
             next[i] = shape === "pay" ? [v.date, v.amount, v.note] : [v.date, v.note || label, v.amount];
@@ -15590,7 +15609,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
         /* @__PURE__ */ jsx(Group, { label: "\u0627\u0644\u0633\u064A\u0634\u0646\u0627\u062A \u0627\u0644\u0645\u062D\u0633\u0648\u0628\u0629 \u0644\u0644\u0645\u0637\u0628\u0639\u0629 (" + fig.printDays.length + ")", children: /* @__PURE__ */ jsx(MonthList, { rows: fig.printDays, renderRow: (d) => /* @__PURE__ */ jsx(LogRow, { date: d.date, label: d.label, amount: d.amount }, d.key) }) }),
         /* @__PURE__ */ jsxs(Group, { label: "\u0645\u0635\u0627\u0631\u064A\u0641 \u0625\u0636\u0627\u0641\u064A\u0629 \u0644\u0644\u0645\u0637\u0628\u0639\u0629 (\u0645\u0634 \u0641\u0644\u0627\u0634\u0627\u062A)", children: [
           /* @__PURE__ */ jsxs("ul", { className: "vs-log", children: [
-            seedRows(store.seed.printExtras, "pe", logs).map((sr) => seedRow(sr, "item")),
+            seedRows(store.seed.printExtras, "pe", logs).map((sr) => seedRow(sr, "item", "extras")),
             (logs.extras || []).map((r, i) => userRow(r, i, logs.extras || [], "extras", "item"))
           ] }),
           /* @__PURE__ */ jsx(Kv, { label: "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0645\u0635\u0627\u0631\u064A\u0641 \u0627\u0644\u0625\u0636\u0627\u0641\u064A\u0629", value: fmt(fig.printExtrasTotal) + " \u062C.\u0645" }),
@@ -15933,6 +15952,8 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     const [confirmReset, setConfirmReset] = useState(false);
     const [restoreText, setRestoreText] = useState("");
     const [restoreMsg, setRestoreMsg] = useState("");
+    const [lastBackup, setLastBackup] = useState(() => localStorage.getItem("vsa.lastbackup.v1") || "");
+    const backupOverdue = !lastBackup || daysBetween(lastBackup, todayCairo()) >= 7;
     const set = (k, v) => {
       setRates({ ...rates, [k]: v });
       setDirty(true);
@@ -15977,7 +15998,21 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
         /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0623\u0644\u0628\u0648\u0645 \u0627\u0644\u0628\u0631\u0627\u064A\u0641\u064A\u062A", value: "275 / \u2014 \u062C.\u0645" })
       ] }),
       /* @__PURE__ */ jsxs(Group, { label: "\u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629", children: [
-        /* @__PURE__ */ jsx("div", { className: "vs-actions", style: { marginTop: 8 }, children: /* @__PURE__ */ jsx(CopyButton, { text: backup, label: "\u0627\u0646\u0633\u062E \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629", variant: "secondary" }) }),
+        /* @__PURE__ */ jsx(Kv, { label: "\u0622\u062E\u0631 \u0646\u0633\u062E\u0629", value: lastBackup ? fmtDateAr(lastBackup) : "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634", red: backupOverdue }),
+        /* @__PURE__ */ jsx(
+          "div",
+          {
+            className: "vs-actions",
+            style: { marginTop: 8 },
+            onClickCapture: () => {
+              const t = todayCairo();
+              localStorage.setItem("vsa.lastbackup.v1", t);
+              setLastBackup(t);
+              window.dispatchEvent(new Event("vsa-backup-changed"));
+            },
+            children: /* @__PURE__ */ jsx(CopyButton, { text: backup, label: "\u0627\u0646\u0633\u062E \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629", variant: "secondary" })
+          }
+        ),
         /* @__PURE__ */ jsx(
           "textarea",
           {
@@ -16071,6 +16106,16 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
       logs: store.logs,
       bookings: store.bookings
     });
+    const backupOverdue = () => {
+      const last = localStorage.getItem("vsa.lastbackup.v1") || "";
+      return !last || daysBetween(last, todayCairo()) >= 7;
+    };
+    const [, forceRefresh] = useState(0);
+    useEffect(() => {
+      const onBk = () => forceRefresh((n) => n + 1);
+      window.addEventListener("vsa-backup-changed", onBk);
+      return () => window.removeEventListener("vsa-backup-changed", onBk);
+    }, []);
     return /* @__PURE__ */ jsx(FileCard, { dir: "rtl", lang: "ar", children: /* @__PURE__ */ jsxs("div", { className: "vs-root" + (barMode ? " vs-barmode" : ""), "data-theme": store.theme, children: [
       /* @__PURE__ */ jsxs("div", { className: "vs-page", children: [
         /* @__PURE__ */ jsx("div", { className: "vs-logo-row", children: /* @__PURE__ */ jsx("img", { src: logo_default, alt: "iBrahiim Photography", className: "vs-logo" }) }),
@@ -16093,7 +16138,8 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
             onClick: () => setTab(t.id),
             children: [
               /* @__PURE__ */ jsx(Icon, { d: ICONS[t.id] }),
-              /* @__PURE__ */ jsx("span", { children: t.label })
+              /* @__PURE__ */ jsx("span", { children: t.label }),
+              t.id === "settings" && backupOverdue() && /* @__PURE__ */ jsx("i", { className: "vs-dot" })
             ]
           },
           t.id
@@ -16115,7 +16161,8 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
           onClick: () => setTab(t.id),
           children: [
             /* @__PURE__ */ jsx(Icon, { d: ICONS[t.id] }),
-            /* @__PURE__ */ jsx("span", { children: t.label })
+            /* @__PURE__ */ jsx("span", { children: t.label }),
+            t.id === "settings" && backupOverdue() && /* @__PURE__ */ jsx("i", { className: "vs-dot" })
           ]
         },
         t.id
