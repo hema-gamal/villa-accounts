@@ -1,0 +1,698 @@
+/* src/style.css */
+.vs-root {
+  --vs-accent: #4f6222;
+  --vs-accent-soft: rgba(79, 98, 34, 0.12);
+  --vs-gold: #a87f16;
+  --vs-gold-soft: rgba(168, 127, 22, 0.13);
+  --vs-green: #2e7d32;
+  --vs-green-soft: rgba(46, 125, 50, 0.13);
+  --vs-red: #c0342b;
+  --vs-red-soft: rgba(192, 52, 43, 0.1);
+  --vs-orange: #b96a00;
+  --vs-card: #fffdf6;
+  --vs-bg: #f5f2e8;
+  --vs-ink: #2b2e1e;
+  --vs-ink2: #656a52;
+  --vs-ink3: #9a9d86;
+  --vs-line: #e7e2cf;
+  --vs-input-bg: #fbf9f0;
+  --vs-shadow: 0 1px 2px rgba(60, 58, 30, 0.06), 0 4px 14px rgba(60, 58, 30, 0.06);
+  --vs-nav-bg: rgba(255, 253, 246, 0.92);
+  --ds-ink: #2b2e1e;
+  --ds-ink-2: #656a52;
+  --ds-ink-3: #8f9279;
+  --ds-ink-4: #c9c6b0;
+  --ds-hairline: #e7e2cf;
+  --ds-page: #f5f2e8;
+  --ds-raised: #ece8d8;
+  --ds-white: #fffdf6;
+  --ds-teal: #4f6222;
+  --ds-red: #c0342b;
+  font-family: var(--vs-font, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif);
+  color: var(--vs-ink);
+  -webkit-font-smoothing: antialiased;
+}
+.vs-root[data-theme=dark] {
+  --vs-accent: #3b9dff;
+  --vs-accent-soft: rgba(59, 157, 255, 0.18);
+  --vs-green: #34d399;
+  --vs-green-soft: rgba(52, 211, 153, 0.16);
+  --vs-red: #ff6b62;
+  --vs-red-soft: rgba(255, 107, 98, 0.14);
+  --vs-card: #1a1e26;
+  --vs-bg: #0d0f14;
+  --vs-ink: #f0f2f6;
+  --vs-ink2: #9aa3b0;
+  --vs-ink3: #646c78;
+  --vs-line: #2a2f3a;
+  --vs-input-bg: #141821;
+  --vs-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.35);
+  --vs-nav-bg: rgba(22, 26, 33, 0.92);
+  --ds-ink: #f0f2f6;
+  --ds-ink-2: #a7afbb;
+  --ds-ink-3: #78808d;
+  --ds-ink-4: #4d545f;
+  --ds-hairline: #2a2f3a;
+  --ds-page: #0d0f14;
+  --ds-raised: #181c24;
+  --ds-white: #1a1e26;
+  --ds-teal: #3b9dff;
+  --ds-red: #ff6b62;
+}
+@media (prefers-color-scheme: dark) {
+  .vs-root[data-theme=auto] {
+    --vs-accent: #3b9dff;
+    --vs-accent-soft: rgba(59, 157, 255, 0.18);
+    --vs-green: #34d399;
+    --vs-green-soft: rgba(52, 211, 153, 0.16);
+    --vs-red: #ff6b62;
+    --vs-red-soft: rgba(255, 107, 98, 0.14);
+    --vs-card: #1a1e26;
+    --vs-bg: #0d0f14;
+    --vs-ink: #f0f2f6;
+    --vs-ink2: #9aa3b0;
+    --vs-ink3: #646c78;
+    --vs-line: #2a2f3a;
+    --vs-input-bg: #141821;
+    --vs-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.35);
+    --vs-nav-bg: rgba(22, 26, 33, 0.92);
+    --ds-ink: #f0f2f6;
+    --ds-ink-2: #a7afbb;
+    --ds-ink-3: #78808d;
+    --ds-ink-4: #4d545f;
+    --ds-hairline: #2a2f3a;
+    --ds-page: #0d0f14;
+    --ds-raised: #181c24;
+    --ds-white: #1a1e26;
+    --ds-teal: #3b9dff;
+    --ds-red: #ff6b62;
+  }
+}
+.vs-root {
+  --vs-font:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    system-ui,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  background: var(--vs-bg);
+  border-radius: 18px;
+  padding-bottom: 8px;
+}
+.vs-page {
+  padding: 14px 14px 24px;
+}
+.vs-mainnav {
+  margin: 4px 0 16px;
+  overflow-x: visible;
+  gap: 2px;
+}
+.vs-seg-btn.vs-mainnav-btn {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 2px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.vs-mainnav-btn svg {
+  width: 17px;
+  height: 17px;
+}
+.vs-mainnav-btn[aria-selected=true] {
+  color: var(--vs-accent);
+}
+.vs-seg {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  background: rgba(128, 134, 145, 0.14);
+  border-radius: 10px;
+  padding: 3px;
+  margin: 2px 0 14px;
+}
+.vs-seg::-webkit-scrollbar {
+  display: none;
+}
+.vs-seg-btn {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  padding: 7px 12px;
+  min-height: 32px;
+  font-family: var(--vs-font);
+  font-size: 12.5px;
+  color: var(--vs-ink2);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.vs-seg-btn[aria-selected=true] {
+  background: var(--vs-card);
+  color: var(--vs-ink);
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+}
+.vs-cards {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+  margin: 2px 0 6px;
+}
+.vs-card {
+  background: var(--vs-card);
+  border-radius: 16px;
+  padding: 14px 15px;
+  box-shadow: var(--vs-shadow);
+}
+.vs-card-label {
+  color: var(--vs-ink2);
+  font-size: 12px;
+  margin: 0 0 6px;
+  font-weight: 500;
+}
+.vs-card-value {
+  color: var(--vs-ink);
+  font-size: 21px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.vs-card-value small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--vs-ink3);
+}
+.vs-card-sub {
+  color: var(--vs-ink3);
+  font-size: 11.5px;
+  margin: 5px 0 0;
+}
+.vs-card-wide {
+  grid-column: 1 / -1;
+}
+.vs-red {
+  color: var(--vs-red) !important;
+}
+.vs-bk {
+  background: var(--vs-card);
+  border-radius: 16px;
+  padding: 13px 14px;
+  margin: 0 0 10px;
+  box-shadow: var(--vs-shadow);
+}
+.vs-bk-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-family: var(--vs-font);
+  color: var(--vs-ink);
+  cursor: pointer;
+  text-align: start;
+  -webkit-tap-highlight-color: transparent;
+}
+.vs-bk-date {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--vs-accent-soft);
+  color: var(--vs-accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.vs-bk-date small {
+  font-size: 9.5px;
+  font-weight: 600;
+}
+.vs-bk-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.vs-bk-title {
+  font-weight: 600;
+  font-size: 14.5px;
+  letter-spacing: -0.01em;
+}
+.vs-bk-detail {
+  color: var(--vs-ink2);
+  font-size: 12px;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.vs-bk-net {
+  font-weight: 700;
+  font-size: 15px;
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--vs-ink);
+}
+.vs-bk-chevron {
+  color: var(--vs-ink3);
+  font-size: 17px;
+  flex: 0 0 auto;
+}
+.vs-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 9px;
+}
+.vs-badge {
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 3px 9px;
+  background: rgba(128, 134, 145, 0.14);
+  color: var(--vs-ink2);
+}
+.vs-badge.vs-b-teal {
+  background: var(--vs-green-soft);
+  color: var(--vs-green);
+}
+.vs-badge.vs-b-red {
+  background: var(--vs-red-soft);
+  color: var(--vs-red);
+}
+.vs-badge.vs-b-blue {
+  background: var(--vs-accent-soft);
+  color: var(--vs-accent);
+}
+.vs-badge.vs-b-gold {
+  background: var(--vs-gold-soft);
+  color: var(--vs-gold);
+}
+.vs-form {
+  background: var(--vs-card);
+  border-radius: 16px;
+  padding: 15px;
+  margin: 10px 0;
+  display: grid;
+  gap: 12px;
+  box-shadow: var(--vs-shadow);
+}
+.vs-form-title {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+}
+.vs-field {
+  display: grid;
+  gap: 5px;
+}
+.vs-field > span {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--vs-ink2);
+}
+.vs-input {
+  font-family: var(--vs-font);
+  font-size: 16px;
+  color: var(--vs-ink);
+  border: 1px solid var(--vs-line);
+  border-radius: 12px;
+  padding: 11px 12px;
+  background: var(--vs-input-bg);
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 46px;
+  -webkit-appearance: none;
+  appearance: none;
+  color-scheme: light dark;
+}
+.vs-input:focus {
+  outline: 2px solid var(--vs-accent);
+  outline-offset: -1px;
+}
+.vs-input[type=date],
+.vs-input[type=number] {
+  direction: ltr;
+  text-align: end;
+}
+.vs-row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.vs-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.vs-toggles {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.vs-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  color: var(--vs-ink);
+  min-height: 44px;
+  cursor: pointer;
+}
+.vs-check input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--vs-accent);
+}
+.vs-btn {
+  border: 0;
+  border-radius: 12px;
+  font-family: var(--vs-font);
+  font-size: 15px;
+  font-weight: 600;
+  min-height: 46px;
+  padding: 10px 18px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+.vs-btn:active {
+  opacity: 0.75;
+  transform: scale(0.98);
+}
+.vs-btn-primary {
+  background: var(--vs-accent);
+  color: #fff;
+  flex: 1 1 auto;
+}
+.vs-btn-soft {
+  background: var(--vs-accent-soft);
+  color: var(--vs-accent);
+}
+.vs-btn-ghost {
+  background: rgba(128, 134, 145, 0.16);
+  color: var(--vs-ink2);
+}
+.vs-btn-danger {
+  background: var(--vs-red-soft);
+  color: var(--vs-red);
+}
+.vs-btn-sm {
+  min-height: 38px;
+  padding: 7px 13px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+.vs-btn-wa {
+  background: rgba(37, 211, 102, 0.16);
+  color: #1da851;
+}
+.vs-root[data-theme=dark] .vs-btn-wa {
+  color: #3ee06f;
+}
+.vs-kv {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 0.5px solid var(--vs-line);
+  font-size: 13.5px;
+}
+.vs-kv:first-child {
+  border-top: 0;
+}
+.vs-kv b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.vs-kv span {
+  color: var(--vs-ink2);
+}
+.vs-log {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.vs-log li {
+  display: flex;
+  gap: 9px;
+  padding: 10px 0;
+  border-top: 0.5px solid var(--vs-line);
+  font-size: 13.5px;
+  align-items: center;
+}
+.vs-log li:first-child {
+  border-top: 0;
+}
+.vs-log-date {
+  color: var(--vs-ink3);
+  flex: 0 0 auto;
+  font-size: 12px;
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+}
+.vs-log-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.vs-log-amt {
+  font-weight: 700;
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+.vs-log-act {
+  border: 0;
+  background: none;
+  font-family: var(--vs-font);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px 6px;
+  min-height: 36px;
+  -webkit-tap-highlight-color: transparent;
+}
+.vs-log-edit {
+  color: var(--vs-accent);
+}
+.vs-log-del {
+  color: var(--vs-red);
+}
+.vs-log-settle {
+  color: var(--vs-accent);
+}
+.vs-log-settled {
+  color: var(--vs-ink3);
+}
+.vs-hint {
+  font-size: 12px;
+  color: var(--vs-ink2);
+  line-height: 1.6;
+  margin: 2px 0 0;
+}
+.vs-empty {
+  text-align: center;
+  color: var(--vs-ink3);
+  font-size: 13px;
+  padding: 22px 0 10px;
+}
+.vs-gam-round-done {
+  opacity: 0.72;
+}
+.vs-search {
+  background: rgba(128, 134, 145, 0.12);
+  border: 0;
+  margin: 0 0 2px;
+}
+.vs-search:focus {
+  outline: 2px solid var(--vs-accent);
+  background: var(--vs-input-bg);
+}
+.vs-cal {
+  background: var(--vs-card);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: var(--vs-shadow);
+  margin: 0 0 12px;
+}
+.vs-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+.vs-cal-dow {
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--vs-ink3);
+  padding: 4px 0;
+}
+.vs-cal-day {
+  border: 0;
+  background: none;
+  font-family: var(--vs-font);
+  aspect-ratio: 1;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--vs-ink);
+  cursor: pointer;
+  position: relative;
+  min-height: 40px;
+  padding: 2px;
+  -webkit-tap-highlight-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.vs-cal-day:disabled {
+  color: var(--vs-ink3);
+  cursor: default;
+  opacity: 0.45;
+}
+.vs-cal-day vs-cal-empty {
+  visibility: hidden;
+}
+.vs-cal-count {
+  font-size: 9px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 1px 6px;
+  background: var(--vs-accent-soft);
+  color: var(--vs-accent);
+  margin-top: 1px;
+}
+.vs-cal-count.vs-cal-warn {
+  background: var(--vs-red-soft);
+  color: var(--vs-red);
+}
+.vs-cal-day.vs-cal-today {
+  box-shadow: inset 0 0 0 1.5px var(--vs-accent);
+}
+.vs-cal-day[aria-selected=true] {
+  background: var(--vs-accent);
+  color: #fff;
+}
+.vs-cal-day[aria-selected=true] .vs-cal-count {
+  background: rgba(255, 255, 255, 0.28);
+  color: #fff;
+}
+.vs-receipt-img {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--vs-line);
+  display: block;
+}
+@media (max-width: 359px) {
+  .vs-card-value {
+    font-size: 18px;
+  }
+  .vs-bk-title {
+    font-size: 13.5px;
+  }
+  .vs-page {
+    padding: 10px 10px 20px;
+  }
+}
+.vs-tabbar {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  max-width: 760px;
+  margin: 0 auto;
+  border-radius: 14px 14px 0 0;
+  background: var(--vs-card);
+  border-top: 1px solid var(--vs-hairline, rgba(128,134,145,0.25));
+  bottom: var(--instinct-modal-bottom, 0px);
+  padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+  gap: 2px;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.vs-tabbar-btn {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 0;
+  background: transparent;
+  border-radius: 10px;
+  padding: 6px 2px 4px;
+  min-height: 44px;
+  font-family: var(--vs-font);
+  font-size: 10px;
+  color: var(--vs-dim);
+  white-space: nowrap;
+}
+.vs-tabbar-btn svg {
+  width: 20px;
+  height: 20px;
+}
+.vs-tabbar-btn[aria-selected=true] {
+  color: var(--vs-accent);
+  font-weight: 600;
+}
+.vs-barmode .vs-tabbar {
+  display: flex;
+}
+.vs-barmode .vs-mainnav {
+  display: none;
+}
+.vs-barmode .vs-page {
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-bottom: 92px;
+}
+.vs-logo-row {
+  display: flex;
+  justify-content: center;
+  margin: 10px 0 2px;
+}
+.vs-logo {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  box-shadow: var(--vs-shadow);
+  border: 1px solid var(--vs-line);
+  object-fit: cover;
+}
+.vs-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--vs-line);
+  background: var(--vs-card);
+  color: var(--vs-ink);
+  font-family: inherit;
+  font-size: 13px;
+  resize: vertical;
+  direction: rtl;
+}
