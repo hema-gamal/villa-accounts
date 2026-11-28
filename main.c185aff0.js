@@ -14319,7 +14319,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     const p = waPhone(b.phone);
     if (!p) return "";
     const rem = remainingOf(b);
-    const msg = "\u0623/ " + (b.client || "\u0641\u0646\u062F\u0645") + "\u060C \u0645\u0633\u0627\u0621 \u0627\u0644\u062E\u064A\u0631 \u0645\u0646 \u0641\u064A\u0644\u0627 \u0633\u0639\u0648\u062F\u064A.\n\u062A\u0630\u0643\u064A\u0631 \u0628\u0627\u0644\u0628\u0627\u0642\u064A \u0639\u0644\u0649 \u062D\u062C\u0632 " + b.pkg + " \u064A\u0648\u0645 " + fmtDateAr(b.date) + (b.hall ? " \u0641\u064A " + b.hall : "") + ": " + fmt(rem) + " \u062C.\u0645.\n\u0634\u0643\u0631\u064B\u0627 \u0644\u064A\u0643.";
+    const msg = "\u0623/ " + (b.client || "\u0641\u0646\u062F\u0645") + "\u060C \u0645\u0633\u0627\u0621 \u0627\u0644\u062E\u064A\u0631 \u0645\u0646 iBrahiim Photography.\n\u062A\u0630\u0643\u064A\u0631 \u0628\u0627\u0644\u0628\u0627\u0642\u064A \u0639\u0644\u0649 \u062D\u062C\u0632 " + b.pkg + " \u064A\u0648\u0645 " + fmtDateAr(b.date) + (b.hall ? " \u0641\u064A " + b.hall : "") + ": " + fmt(rem) + " \u062C.\u0645.\n\u0634\u0643\u0631\u064B\u0627 \u0644\u064A\u0643.";
     return "https://wa.me/" + p + "?text=" + encodeURIComponent(msg);
   }
   function fmtDateAr(date) {
@@ -16170,7 +16170,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
         /* @__PURE__ */ jsx(
           Header,
           {
-            title: "\u062D\u0633\u0627\u0628\u0627\u062A \u0641\u064A\u0644\u0627 \u0633\u0639\u0648\u062F\u064A",
+            title: "iBrahiim Photography",
             fact: monthLabel(mk) + " " + mk.slice(0, 4),
             factKnown: true
           }
