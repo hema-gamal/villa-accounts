@@ -19,7 +19,7 @@
 <div id="root"></div>
 <script>window.instinctFile = { initialRoute: '/', route: function () {}, asset: function (a) { return a; }, request: function (method, params) { try { if (method === 'local.read') { var v = window.localStorage.getItem(params.key); return Promise.resolve(v === null ? { status: 'memory' } : { status: 'saved', value: v }); } if (method === 'local.write') { window.localStorage.setItem(params.key, params.value); return Promise.resolve({ status: 'saved' }); } } catch (e) { return Promise.resolve({ status: 'error' }); } return Promise.resolve({ status: 'unavailable' }); } };</script>
 <script>
-window.__VSA_VERSION = 'e65c644e';
+window.__VSA_VERSION = '1b963b10';
 (function () {
     function check() {
         try {
@@ -35,6 +35,6 @@ window.__VSA_VERSION = 'e65c644e';
     document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
 })();
 </script>
-<script src="main.e65c644e.js"></script>
+<script src="main.1b963b10.js"></script>
 </body>
 </html>
