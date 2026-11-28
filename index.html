@@ -17,7 +17,7 @@
 </head>
 <body>
 <div id="root"></div>
-<script>window.instinctFile = { initialRoute: '/', route: function () {}, asset: function (a) { return a; } };</script>
+<script>window.instinctFile = { initialRoute: '/', route: function () {}, asset: function (a) { return a; }, request: function (method, params) { try { if (method === 'local.read') { var v = window.localStorage.getItem(params.key); return Promise.resolve(v === null ? { status: 'memory' } : { status: 'saved', value: v }); } if (method === 'local.write') { window.localStorage.setItem(params.key, params.value); return Promise.resolve({ status: 'saved' }); } } catch (e) { return Promise.resolve({ status: 'error' }); } return Promise.resolve({ status: 'unavailable' }); } };</script>
 <script src="main.js"></script>
 </body>
 </html>

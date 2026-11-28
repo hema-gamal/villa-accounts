@@ -696,3 +696,37 @@
   resize: vertical;
   direction: rtl;
 }
+button.vs-badge-btn {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-family: inherit;
+}
+button.vs-badge-btn:active {
+  transform: scale(0.95);
+}
+.vs-undo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 4px 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--vs-green-soft);
+  color: var(--vs-green);
+  font-size: 14px;
+  font-weight: 600;
+}
+.vs-undo button {
+  border: 0;
+  background: var(--vs-green);
+  color: #fff;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font: inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}

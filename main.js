@@ -14307,6 +14307,11 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     const p = date.split("-");
     return String(parseInt(p[2], 10)) + " " + MONTH_NAMES[parseInt(p[1], 10) - 1];
   }
+  function fmtDateNum(date) {
+    if (!date) return "";
+    const p = date.split("-");
+    return p[2] + "/" + p[1] + "/" + p[0];
+  }
   function decodeSeed(row) {
     return {
       id: "b" + row[0],
@@ -14726,6 +14731,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     ] });
   }
   function HomeTab({ store, fig }) {
+    const [justDelivered, setJustDelivered] = useState(null);
     const today = todayCairo();
     const tomorrow = addDays(today, 1);
     const mk = monthKeyOf(today);
@@ -14787,9 +14793,27 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
           ] })
         ] }, b.id))
       ] }),
+      justDelivered && /* @__PURE__ */ jsxs("div", { className: "vs-undo", children: [
+        /* @__PURE__ */ jsxs("span", { children: [
+          "\u0627\u062A\u0633\u0644\u0651\u0645 \u2714 ",
+          justDelivered.hall || "\u0628\u062F\u0648\u0646 \u0642\u0627\u0639\u0629",
+          " \xB7 ",
+          justDelivered.pkg
+        ] }),
+        /* @__PURE__ */ jsx("button", { type: "button", onClick: () => {
+          store.saveBooking({ ...justDelivered, delivered: false });
+          setJustDelivered(null);
+        }, children: "\u062A\u0631\u0627\u062C\u0639" })
+      ] }),
       overdue.length > 0 && /* @__PURE__ */ jsx(Group, { label: "\u062A\u0633\u0644\u064A\u0645\u0627\u062A \u0645\u062A\u0623\u062E\u0631\u0629 (" + overdue.length + ")", heading: true, children: overdue.map((b) => /* @__PURE__ */ jsxs("div", { className: "vs-bk", children: [
         /* @__PURE__ */ jsx(MiniRow, { b, extra: "\u0627\u0644\u062A\u0633\u0644\u064A\u0645 \u0643\u0627\u0646 " + fmtDateAr(deliveryDate(b)) + " \u2014 \u0645\u062A\u0623\u062E\u0631 " + daysBetween(deliveryDate(b), today) + " \u064A\u0648\u0645" }),
-        /* @__PURE__ */ jsx("div", { className: "vs-badges", children: /* @__PURE__ */ jsx("span", { className: "vs-badge vs-b-red", children: "\u0645\u062A\u0623\u062E\u0631" }) })
+        /* @__PURE__ */ jsxs("div", { className: "vs-badges", children: [
+          /* @__PURE__ */ jsx("span", { className: "vs-badge vs-b-red", children: "\u0645\u062A\u0623\u062E\u0631" }),
+          /* @__PURE__ */ jsx("button", { type: "button", className: "vs-badge vs-b-teal vs-badge-btn", onClick: () => {
+            store.saveBooking({ ...b, delivered: true });
+            setJustDelivered(b);
+          }, children: "\u0627\u062A\u0633\u0644\u0651\u0645 \u2714" })
+        ] })
       ] }, b.id)) }),
       waitingShoot.length > 0 && /* @__PURE__ */ jsx(Group, { label: "\u0645\u0639\u0627\u062F\u0647 \u0641\u0627\u062A \u0648\u0644\u0633\u0647 \u0645\u0627 \u0627\u062A\u0635\u0648\u0651\u0631\u0634", heading: true, children: waitingShoot.map((b) => /* @__PURE__ */ jsxs("div", { className: "vs-bk", children: [
         /* @__PURE__ */ jsx(MiniRow, { b }),
@@ -15131,7 +15155,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
             " \u062C.\u0645 \xB7 \u0627\u0644\u0628\u0627\u0642\u064A ",
             fmt(remainingOf(b)),
             " \xB7 \u0627\u0644\u062A\u0633\u0644\u064A\u0645 ",
-            deliveryDate(b)
+            /* @__PURE__ */ jsx("span", { dir: "ltr", children: fmtDateNum(deliveryDate(b)) })
           ] })
         ] }),
         /* @__PURE__ */ jsx("span", { className: "vs-bk-net", children: fmt(net) }),
