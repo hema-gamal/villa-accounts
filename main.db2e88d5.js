@@ -14584,6 +14584,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     let printCost = 0, flashFund = 0, fathyDue = 0, ibrahimShare = 0, flashUsedAfterOpening = 0;
     const mohamedDays = [];
     const fathyDays = [];
+    const printDays = [];
     const fathyFreeDays = [];
     const sum = (rows, idx) => (rows || []).reduce((t, r) => t + (Number(r[idx]) || 0), 0);
     const eff = (rows, prefix) => rows.map((r, i) => (logs.seedEdits || {})[prefix + i] || r).filter((_, i) => (logs.seedDeleted || []).indexOf(prefix + i) === -1);
@@ -14591,6 +14592,12 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
       const d = deductionsFor(b, rates);
       if (b.shot && !isPrivate(b)) {
         printCost += d.printing;
+        if (d.printing > 0) printDays.push({
+          key: b.id,
+          date: b.date,
+          label: (b.hall ? b.hall + " - " : "") + b.pkg + (b.client ? " - " + b.client : ""),
+          amount: d.printing
+        });
         const fathyExempt = !!(logs.fathyExcluded || {})[b.id];
         const effFathy = fathyExempt ? 0 : d.fathy;
         fathyDue += effFathy;
@@ -14651,6 +14658,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     });
     mohamedDays.sort((a, b) => a.date < b.date ? -1 : 1);
     fathyDays.sort((a, b) => a.date < b.date ? -1 : 1);
+    printDays.sort((a, b) => a.date < b.date ? -1 : 1);
     fathyFreeDays.sort((a, b) => a.date < b.date ? -1 : 1);
     const opening = logs.openingSettled ? 0 : seed.mohamedOpening.amount;
     let mohamedDue = opening;
@@ -14678,6 +14686,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
       fathyRemaining: fathyDue - fathyPaid,
       fathyDays,
       fathyFreeDays,
+      printDays,
       mohamedDays,
       mohamedDue,
       mohamedPaid,
@@ -15296,7 +15305,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
           /* @__PURE__ */ jsx("input", { type: "checkbox", checked: b.delivered, disabled: !b.shot, onChange: (e6) => set({ delivered: e6.target.checked }) }),
           " \u0627\u062A\u0633\u0644\u0651\u0645"
         ] }),
-        /* @__PURE__ */ jsxs("label", { className: "vs-check", children: [
+        !isPrivate(b) && /* @__PURE__ */ jsxs("label", { className: "vs-check", children: [
           /* @__PURE__ */ jsx("input", { type: "checkbox", checked: b.free, onChange: (e6) => set({ free: e6.target.checked }) }),
           " \u0628\u062F\u0648\u0646 \u062E\u0635\u0648\u0645\u0627\u062A"
         ] }),
@@ -15578,6 +15587,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
           ] }),
           /* @__PURE__ */ jsx(AddEntry, { title: "\uFF0B \u0633\u062C\u0651\u0644 \u062F\u0641\u0639\u0629 \u0644\u0644\u0645\u0637\u0628\u0639\u0629", onAdd: (v) => setLogs({ printPays: logs.printPays.concat([[v.date, v.amount, v.note]]) }) })
         ] }),
+        /* @__PURE__ */ jsx(Group, { label: "\u0627\u0644\u0633\u064A\u0634\u0646\u0627\u062A \u0627\u0644\u0645\u062D\u0633\u0648\u0628\u0629 \u0644\u0644\u0645\u0637\u0628\u0639\u0629 (" + fig.printDays.length + ")", children: /* @__PURE__ */ jsx(MonthList, { rows: fig.printDays, renderRow: (d) => /* @__PURE__ */ jsx(LogRow, { date: d.date, label: d.label, amount: d.amount }, d.key) }) }),
         /* @__PURE__ */ jsxs(Group, { label: "\u0645\u0635\u0627\u0631\u064A\u0641 \u0625\u0636\u0627\u0641\u064A\u0629 \u0644\u0644\u0645\u0637\u0628\u0639\u0629 (\u0645\u0634 \u0641\u0644\u0627\u0634\u0627\u062A)", children: [
           /* @__PURE__ */ jsxs("ul", { className: "vs-log", children: [
             seedRows(store.seed.printExtras, "pe", logs).map((sr) => seedRow(sr, "item")),
