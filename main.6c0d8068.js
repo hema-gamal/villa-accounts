@@ -16139,6 +16139,25 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
       const last = localStorage.getItem("vsa.lastbackup.v1") || "";
       return !last || daysBetween(last, todayCairo()) >= 7;
     };
+    useEffect(() => {
+      const apply = () => {
+        const dark = store.theme === "dark" || store.theme === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const bg = dark ? "#0d0f14" : "#f5f2e8";
+        document.documentElement.style.background = bg;
+        document.body.style.background = bg;
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+        let m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute("content", bg);
+        let st2 = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+        if (st2) st2.setAttribute("content", dark ? "black-translucent" : "default");
+      };
+      apply();
+      const mq = window.matchMedia("(prefers-color-scheme: dark)");
+      mq.addEventListener && mq.addEventListener("change", apply);
+      return () => {
+        mq.removeEventListener && mq.removeEventListener("change", apply);
+      };
+    }, [store.theme]);
     const [, forceRefresh] = useState(0);
     useEffect(() => {
       const onBk = () => forceRefresh((n) => n + 1);

@@ -98,8 +98,13 @@
     Arial,
     sans-serif;
   background: var(--vs-bg);
-  border-radius: 18px;
+  border-radius: 0;
   padding-bottom: 8px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: env(safe-area-inset-top);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 .vs-page {
   padding: 14px 14px 24px;
@@ -778,4 +783,24 @@ button.vs-badge-btn:active {
 }
 .vs-log-act.vs-log-collect {
   color: var(--vs-teal, #0f766e);
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+.vs-tabbar {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+main.file-card {
+  background: var(--vs-bg-page, transparent) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  max-width: none !important;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
