@@ -15396,6 +15396,42 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
   }
 
   // src/tab-accounts.tsx
+  var MONTH_NAMES2 = ["\u064A\u0646\u0627\u064A\u0631", "\u0641\u0628\u0631\u0627\u064A\u0631", "\u0645\u0627\u0631\u0633", "\u0623\u0628\u0631\u064A\u0644", "\u0645\u0627\u064A\u0648", "\u064A\u0648\u0646\u064A\u0648", "\u064A\u0648\u0644\u064A\u0648", "\u0623\u063A\u0633\u0637\u0633", "\u0633\u0628\u062A\u0645\u0628\u0631", "\u0623\u0643\u062A\u0648\u0628\u0631", "\u0646\u0648\u0641\u0645\u0628\u0631", "\u062F\u064A\u0633\u0645\u0628\u0631"];
+  function MonthList({ rows, renderRow }) {
+    const groups = [];
+    rows.forEach((r) => {
+      const m = (r.date || "").slice(0, 7);
+      const g = groups.find((x) => x.m === m);
+      if (g) g.items.push(r);
+      else groups.push({ m, items: [r] });
+    });
+    const now = /* @__PURE__ */ new Date();
+    const cur = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    const defaultOpen = groups.some((g) => g.m === cur) ? cur : groups.length ? groups[groups.length - 1].m : "";
+    const [open, setOpen] = useState(defaultOpen);
+    return /* @__PURE__ */ jsx(Fragment2, { children: groups.map((g) => {
+      const sum = g.items.reduce((acc, r) => acc + r.amount, 0);
+      const mi = parseInt(g.m.slice(5, 7), 10) - 1;
+      const label = (MONTH_NAMES2[mi] || g.m) + " " + g.m.slice(0, 4);
+      const isOpen = open === g.m;
+      return /* @__PURE__ */ jsxs("div", { className: "vs-month", children: [
+        /* @__PURE__ */ jsxs("button", { type: "button", className: "vs-month-head", onClick: () => setOpen(isOpen ? "" : g.m), children: [
+          /* @__PURE__ */ jsxs("span", { children: [
+            label,
+            " (",
+            g.items.length,
+            ")"
+          ] }),
+          /* @__PURE__ */ jsxs("span", { children: [
+            fmt(sum),
+            " \u062C.\u0645 ",
+            isOpen ? "\u25BE" : "\u25C2"
+          ] })
+        ] }),
+        isOpen && /* @__PURE__ */ jsx("ul", { className: "vs-log", children: g.items.map((r) => renderRow(r)) })
+      ] }, g.m);
+    }) });
+  }
   function AccountsTab({ store, fig }) {
     const [sec, setSec] = useState("print");
     const logs = store.logs;
@@ -15533,7 +15569,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
           ] }),
           /* @__PURE__ */ jsx(AddEntry, { title: "\uFF0B \u0633\u062C\u0651\u0644 \u062F\u0641\u0639\u0629 \u0644\u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A", onAdd: (v) => setLogs({ fathyPays: logs.fathyPays.concat([[v.date, v.amount, v.note]]) }) })
         ] }),
-        /* @__PURE__ */ jsx(Group, { label: "\u0627\u0644\u0633\u064A\u0634\u0646\u0627\u062A \u0627\u0644\u0645\u062D\u0633\u0648\u0628\u0629 \u0644\u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A (" + fig.fathyDays.length + ")", children: /* @__PURE__ */ jsx("ul", { className: "vs-log", children: fig.fathyDays.map((d) => /* @__PURE__ */ jsx(LogRow, { date: d.date, label: d.label, amount: d.amount }, d.key)) }) })
+        /* @__PURE__ */ jsx(Group, { label: "\u0627\u0644\u0633\u064A\u0634\u0646\u0627\u062A \u0627\u0644\u0645\u062D\u0633\u0648\u0628\u0629 \u0644\u0623\u062D\u0645\u062F \u0641\u062A\u062D\u064A (" + fig.fathyDays.length + ")", children: /* @__PURE__ */ jsx(MonthList, { rows: fig.fathyDays, renderRow: (d) => /* @__PURE__ */ jsx(LogRow, { date: d.date, label: d.label, amount: d.amount }, d.key) }) })
       ] }),
       sec === "mohamed" && /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsxs(Group, { label: "\u062D\u0633\u0627\u0628 \u0645\u062D\u0645\u062F (\u0627\u0644\u0645\u0635\u0648\u0631)", heading: true, children: [
@@ -15542,46 +15578,44 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
           /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0645\u062A\u0628\u0642\u064A \u0644\u0645\u062D\u0645\u062F", value: fmt(fig.mohamedRemaining) + " \u062C.\u0645", red: fig.mohamedRemaining > 0 })
         ] }),
         /* @__PURE__ */ jsxs(Group, { label: "\u0623\u064A\u0627\u0645 \u0627\u0644\u062A\u0635\u0648\u064A\u0631", children: [
-          /* @__PURE__ */ jsxs("ul", { className: "vs-log", children: [
-            /* @__PURE__ */ jsx(
+          /* @__PURE__ */ jsx("ul", { className: "vs-log", children: /* @__PURE__ */ jsx(
+            LogRow,
+            {
+              date: store.seed.mohamedOpening.date,
+              label: store.seed.mohamedOpening.label,
+              amount: store.seed.mohamedOpening.amount,
+              settled: logs.openingSettled,
+              onToggleSettled: () => setLogs({ openingSettled: !logs.openingSettled })
+            }
+          ) }),
+          /* @__PURE__ */ jsx(MonthList, { rows: fig.mohamedDays, renderRow: (d) => {
+            const isManual = d.key.indexOf("lx") === 0;
+            const isSeedExtra = d.key.indexOf("sx") === 0;
+            const j3 = isManual ? parseInt(d.key.slice(2), 10) : -1;
+            return /* @__PURE__ */ jsx(
               LogRow,
               {
-                date: store.seed.mohamedOpening.date,
-                label: store.seed.mohamedOpening.label,
-                amount: store.seed.mohamedOpening.amount,
-                settled: logs.openingSettled,
-                onToggleSettled: () => setLogs({ openingSettled: !logs.openingSettled })
-              }
-            ),
-            fig.mohamedDays.map((d) => {
-              const isManual = d.key.indexOf("lx") === 0;
-              const isSeedExtra = d.key.indexOf("sx") === 0;
-              const j3 = isManual ? parseInt(d.key.slice(2), 10) : -1;
-              return /* @__PURE__ */ jsx(
-                LogRow,
-                {
-                  date: d.date,
-                  label: d.label,
-                  amount: d.amount,
-                  settled: d.settled,
-                  excluded: d.excluded,
-                  onToggleSettled: () => setLogs({ mSettled: { ...logs.mSettled, [d.key]: !d.settled } }),
-                  onToggleExcluded: d.bookingId ? () => setLogs({ mExcluded: { ...logs.mExcluded || {}, [d.key]: !d.excluded } }) : void 0,
-                  editable: isManual || isSeedExtra,
-                  noteLabel: "\u0627\u0644\u0628\u064A\u0627\u0646",
-                  onSave: isManual ? (v) => {
-                    const next = logs.mDays.slice();
-                    next[j3] = [v.date, v.note || "\u0642\u0627\u0639\u0629 \u0641\u0642\u0637", v.amount, d.settled ? 1 : 0];
-                    setLogs({ mDays: next });
-                  } : isSeedExtra ? (v) => {
-                    setLogs(editSeed(logs, d.key, [v.date, v.note || d.label, v.amount]));
-                  } : void 0,
-                  onDelete: isManual ? () => setLogs({ mDays: logs.mDays.filter((_, k) => k !== j3) }) : isSeedExtra ? () => setLogs(deleteSeed(logs, d.key)) : void 0
-                },
-                d.key
-              );
-            })
-          ] }),
+                date: d.date,
+                label: d.label,
+                amount: d.amount,
+                settled: d.settled,
+                excluded: d.excluded,
+                onToggleSettled: () => setLogs({ mSettled: { ...logs.mSettled, [d.key]: !d.settled } }),
+                onToggleExcluded: d.bookingId ? () => setLogs({ mExcluded: { ...logs.mExcluded || {}, [d.key]: !d.excluded } }) : void 0,
+                editable: isManual || isSeedExtra,
+                noteLabel: "\u0627\u0644\u0628\u064A\u0627\u0646",
+                onSave: isManual ? (v) => {
+                  const next = logs.mDays.slice();
+                  next[j3] = [v.date, v.note || "\u0642\u0627\u0639\u0629 \u0641\u0642\u0637", v.amount, d.settled ? 1 : 0];
+                  setLogs({ mDays: next });
+                } : isSeedExtra ? (v) => {
+                  setLogs(editSeed(logs, d.key, [v.date, v.note || d.label, v.amount]));
+                } : void 0,
+                onDelete: isManual ? () => setLogs({ mDays: logs.mDays.filter((_, k) => k !== j3) }) : isSeedExtra ? () => setLogs(deleteSeed(logs, d.key)) : void 0
+              },
+              d.key
+            );
+          } }),
           /* @__PURE__ */ jsx(
             AddEntry,
             {

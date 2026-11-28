@@ -734,3 +734,27 @@ button.vs-badge-btn:active {
   background: var(--vs-red-soft);
   color: var(--vs-red);
 }
+.vs-month {
+  margin-bottom: 6px;
+}
+.vs-month-head {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--vs-line, #ddd);
+  border-radius: 10px;
+  background: var(--vs-card, #fff);
+  color: var(--vs-ink, #222);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.vs-month-head:active {
+  opacity: 0.7;
+}
+.vs-month .vs-log {
+  margin-top: 4px;
+}

@@ -13,11 +13,28 @@
 <link rel="apple-touch-icon" href="icon.png" />
 <link rel="icon" type="image/png" href="icon.png" />
 <link rel="stylesheet" href="kit.css" />
-<link rel="stylesheet" href="main.11d88ce3.css" />
+<link rel="stylesheet" href="main.4d711f82.css" />
 </head>
 <body>
 <div id="root"></div>
 <script>window.instinctFile = { initialRoute: '/', route: function () {}, asset: function (a) { return a; }, request: function (method, params) { try { if (method === 'local.read') { var v = window.localStorage.getItem(params.key); return Promise.resolve(v === null ? { status: 'memory' } : { status: 'saved', value: v }); } if (method === 'local.write') { window.localStorage.setItem(params.key, params.value); return Promise.resolve({ status: 'saved' }); } } catch (e) { return Promise.resolve({ status: 'error' }); } return Promise.resolve({ status: 'unavailable' }); } };</script>
-<script src="main.36fe11da.js"></script>
+<script>
+window.__VSA_VERSION = 'e65c644e';
+(function () {
+    function check() {
+        try {
+            fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+                if (j && j.v && j.v !== window.__VSA_VERSION && sessionStorage.getItem('vsa.upd') !== j.v) {
+                    sessionStorage.setItem('vsa.upd', j.v);
+                    location.reload();
+                }
+            }).catch(function () {});
+        } catch (e) {}
+    }
+    check();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+})();
+</script>
+<script src="main.e65c644e.js"></script>
 </body>
 </html>
