@@ -14391,6 +14391,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     mPays: [],
     mDays: [],
     flashBuys: [],
+    flashAdj: [],
     wdraws: [],
     exp: [],
     gam3: {},
@@ -14710,7 +14711,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
       flashFund,
       flashSpent,
       flashBox: flashFund - flashSpent,
-      flashStock: seed.flashOpening.pieces + flashBoughtPieces - flashUsedAfterOpening,
+      flashStock: seed.flashOpening.pieces + flashBoughtPieces - flashUsedAfterOpening + sum(logs.flashAdj || [], 1),
       fathyDue,
       fathyPaid,
       fathyRemaining: fathyDue - fathyPaid + fathyExtrasTotal,
@@ -14929,8 +14930,27 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
       ] }, g.m);
     }) });
   }
+  function StockAdj({ date, actual, note, onSave, onCancel }) {
+    const [d, setD] = useState(date);
+    const [n, setN] = useState(actual);
+    const [t, setT] = useState(note);
+    return /* @__PURE__ */ jsxs("div", { className: "vs-form", children: [
+      /* @__PURE__ */ jsxs("div", { className: "vs-row2", children: [
+        /* @__PURE__ */ jsx(Field, { label: "\u0627\u0644\u062A\u0627\u0631\u064A\u062E", children: /* @__PURE__ */ jsx(DateInput, { value: d, onChange: setD }) }),
+        /* @__PURE__ */ jsx(Field, { label: "\u0627\u0644\u0639\u062F\u062F \u0627\u0644\u0641\u0639\u0644\u064A", children: /* @__PURE__ */ jsx(NumInput, { value: n, onChange: setN }) })
+      ] }),
+      /* @__PURE__ */ jsx(Field, { label: "\u0645\u0644\u0627\u062D\u0638\u0629", children: /* @__PURE__ */ jsx(TextInput, { value: t, onChange: setT, placeholder: "\u0627\u062E\u062A\u064A\u0627\u0631\u064A" }) }),
+      /* @__PURE__ */ jsxs("div", { className: "vs-actions", children: [
+        /* @__PURE__ */ jsx("button", { type: "button", className: "vs-btn vs-btn-primary", onClick: () => onSave(d, n, t), children: "\u0627\u062D\u0641\u0638" }),
+        /* @__PURE__ */ jsx("button", { type: "button", className: "vs-btn vs-btn-ghost", onClick: onCancel, children: "\u0625\u0644\u063A\u0627\u0621" })
+      ] })
+    ] });
+  }
   function AccountsTab({ store, fig }) {
     const [sec, setSec] = useState("print");
+    const [adjOpen, setAdjOpen] = useState(false);
+    const [adjEdit, setAdjEdit] = useState(-1);
+    const [adjDel, setAdjDel] = useState(-1);
     const logs = store.logs;
     const setLogs = (patch) => store.setLogs({ ...logs, ...patch });
     const secs = [
@@ -15057,6 +15077,49 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
             ))
           ] }),
           /* @__PURE__ */ jsx(AddEntry, { title: "\uFF0B \u0633\u062C\u0651\u0644 \u0634\u0631\u0627\u0621 \u0641\u0644\u0627\u0634\u0627\u062A", withQty: true, onAdd: (v) => setLogs({ flashBuys: logs.flashBuys.concat([[v.date, v.qty, v.amount, v.note]]) }) })
+        ] }),
+        /* @__PURE__ */ jsxs(Group, { label: "\u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0645\u062E\u0632\u0648\u0646", children: [
+          /* @__PURE__ */ jsx("ul", { className: "vs-log", children: (logs.flashAdj || []).map((r, i) => adjEdit === i ? /* @__PURE__ */ jsx("li", { style: { display: "block", padding: "4px 0" }, children: /* @__PURE__ */ jsx(
+            StockAdj,
+            {
+              date: String(r[0]),
+              actual: fig.flashStock,
+              note: String(r[2] || ""),
+              onCancel: () => setAdjEdit(-1),
+              onSave: (d, n, t) => {
+                const base = fig.flashStock - (Number(r[1]) || 0);
+                const next = (logs.flashAdj || []).slice();
+                next[i] = [d, n - base, t];
+                setLogs({ flashAdj: next });
+                setAdjEdit(-1);
+              }
+            }
+          ) }, "a" + i) : /* @__PURE__ */ jsxs("li", { children: [
+            /* @__PURE__ */ jsx("span", { className: "vs-log-date", children: String(r[0]) }),
+            /* @__PURE__ */ jsxs("span", { className: "vs-log-label", children: [
+              (Number(r[1]) > 0 ? "+" : "") + String(Number(r[1]) || 0),
+              " \u0642\u0637\u0639\u0629 ",
+              String(r[2] || "")
+            ] }),
+            /* @__PURE__ */ jsx("button", { type: "button", className: "vs-log-act vs-log-edit", onClick: () => setAdjEdit(i), children: "\u0639\u062F\u0651\u0644" }),
+            adjDel === i ? /* @__PURE__ */ jsx("button", { type: "button", className: "vs-log-act vs-log-del", onClick: () => {
+              setLogs({ flashAdj: (logs.flashAdj || []).filter((_, k) => k !== i) });
+              setAdjDel(-1);
+            }, children: "\u0627\u0645\u0633\u062D \u0646\u0647\u0627\u0626\u064A\u061F" }) : /* @__PURE__ */ jsx("button", { type: "button", className: "vs-log-act vs-log-del", onClick: () => setAdjDel(i), children: "\u0627\u0645\u0633\u062D" })
+          ] }, "a" + i)) }),
+          adjOpen ? /* @__PURE__ */ jsx(
+            StockAdj,
+            {
+              date: todayCairo(),
+              actual: fig.flashStock,
+              note: "",
+              onCancel: () => setAdjOpen(false),
+              onSave: (d, n, t) => {
+                setLogs({ flashAdj: (logs.flashAdj || []).concat([[d, n - fig.flashStock, t]]) });
+                setAdjOpen(false);
+              }
+            }
+          ) : /* @__PURE__ */ jsx("div", { className: "vs-actions", style: { marginTop: 10 }, children: /* @__PURE__ */ jsx("button", { type: "button", className: "vs-btn vs-btn-soft", onClick: () => setAdjOpen(true), children: "\u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0645\u062E\u0632\u0648\u0646" }) })
         ] })
       ] }),
       sec === "fathy" && /* @__PURE__ */ jsxs(Fragment2, { children: [
