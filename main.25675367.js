@@ -14241,6 +14241,10 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
   function isFullDay(pkg) {
     return pkg.indexOf("Full Day") !== -1;
   }
+  var IBRAHIM_HALL_FROM = "2026-12-02";
+  function ibrahimHallFee(b) {
+    return b.shooter === "\u0627\u0628\u0631\u0627\u0647\u064A\u0645" && !!b.hall && b.private !== true && b.date >= IBRAHIM_HALL_FROM;
+  }
   function deductionsFor(b, r) {
     if (b.free) return { fathy: 0, hall: 0, printing: 0, flash: 0, equip: 0, photog: 0 };
     if (isPrivate(b)) {
@@ -14253,7 +14257,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     }
     return {
       fathy: r.fathy,
-      hall: b.shooter === "\u0642\u0627\u0639\u0629" ? r.hallShoot : 0,
+      hall: b.shooter === "\u0642\u0627\u0639\u0629" || ibrahimHallFee(b) ? r.hallShoot : 0,
       printing: r.printing,
       flash: r.flash,
       equip: isFullDay(b.pkg) && b.shooter !== "\u0627\u0628\u0631\u0627\u0647\u064A\u0645" ? r.equip : 0,
@@ -14625,7 +14629,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
       flashFund += d.flash;
       ibrahimShare += netOf(b, rates);
       if (b.shot && b.date > "2026-11-23") flashUsedAfterOpening += 1;
-      const mCharge = b.shooter === "\u0645\u062D\u0645\u062F" ? d.photog : b.shot && b.shooter === "\u0642\u0627\u0639\u0629" && !isPrivate(b) ? d.hall : 0;
+      const mCharge = b.shooter === "\u0645\u062D\u0645\u062F" ? d.photog : b.shot && (b.shooter === "\u0642\u0627\u0639\u0629" || ibrahimHallFee(b)) && !isPrivate(b) ? d.hall : 0;
       if (mCharge > 0) {
         const isSeed = b.id.charAt(0) === "b";
         const settled = logs.mSettled[b.id] !== void 0 ? logs.mSettled[b.id] : isSeed;
@@ -15787,7 +15791,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
           /* @__PURE__ */ jsx("input", { type: "checkbox", checked: b.free, onChange: (e6) => set({ free: e6.target.checked }) }),
           " \u0628\u062F\u0648\u0646 \u062E\u0635\u0648\u0645\u0627\u062A"
         ] }),
-        !isNew && (b.shooter === "\u0642\u0627\u0639\u0629" || b.shooter === "\u0645\u062D\u0645\u062F") && /* @__PURE__ */ jsxs("label", { className: "vs-check", children: [
+        !isNew && (b.shooter === "\u0642\u0627\u0639\u0629" || b.shooter === "\u0645\u062D\u0645\u062F" || ibrahimHallFee(b)) && /* @__PURE__ */ jsxs("label", { className: "vs-check", children: [
           /* @__PURE__ */ jsx(
             "input",
             {
@@ -15828,7 +15832,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
         /* @__PURE__ */ jsx(Kv, { label: "\u0628\u0627\u0643\u062F\u062C \u0627\u0644\u0637\u0628\u0627\u0639\u0629", value: fmt(d.printing) }),
         /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0641\u0644\u0627\u0634\u0629", value: fmt(d.flash) }),
         /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u062A\u062C\u0647\u064A\u0632\u0627\u062A", value: fmt(d.equip) }),
-        /* @__PURE__ */ jsx(Kv, { label: "\u0623\u062C\u0631 \u0645\u062D\u0645\u062F", value: fmt((store.logs.mExcluded || {})[b.id] ? 0 : b.shooter === "\u0645\u062D\u0645\u062F" ? d.photog : b.shot && b.shooter === "\u0642\u0627\u0639\u0629" ? d.hall : 0) }),
+        /* @__PURE__ */ jsx(Kv, { label: "\u0623\u062C\u0631 \u0645\u062D\u0645\u062F", value: fmt((store.logs.mExcluded || {})[b.id] ? 0 : b.shooter === "\u0645\u062D\u0645\u062F" ? d.photog : b.shot && (b.shooter === "\u0642\u0627\u0639\u0629" || ibrahimHallFee(b)) ? d.hall : 0) }),
         /* @__PURE__ */ jsx(Kv, { label: "\u0635\u0627\u0641\u064A \u0627\u0644\u0631\u0628\u062D", value: fmt(b.price - (b.discount || 0) - ((store.logs.fathyExcluded || {})[b.id] ? 0 : d.fathy) - d.hall - d.printing - d.flash - d.equip - d.photog) + " \u062C.\u0645" }),
         /* @__PURE__ */ jsx(Kv, { label: "\u0627\u0644\u0628\u0627\u0642\u064A \u0645\u0646 \u0627\u0644\u0639\u0645\u064A\u0644", value: fmt(Math.max(0, b.price - (b.discount || 0) - b.dep)) + " \u062C.\u0645" })
       ] }),
