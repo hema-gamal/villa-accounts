@@ -16200,7 +16200,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     useEffect(() => {
       const apply = () => {
         const dark = store.theme === "dark" || store.theme === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches;
-        const bg = dark ? "#0d0f14" : "#f5f2e8";
+        const bg = dark ? "#10130b" : "#f3f0e4";
         document.documentElement.style.background = bg;
         document.body.style.background = bg;
         document.documentElement.style.colorScheme = dark ? "dark" : "light";
