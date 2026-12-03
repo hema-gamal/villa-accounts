@@ -14220,7 +14220,8 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     "Session + Party BNt": 3500,
     "Full Day BNt": 4e3
   };
-  var HALLS = ["\u0631\u0627\u0633\u062A\u0643", "\u0631\u0648\u064A\u0627\u0644", "\u0633\u0627\u0646\u062A\u0648\u0631\u064A\u0646\u064A", "\u0643\u062A\u0628 \u0643\u062A\u0627\u0628", "\u0641\u0644\u0627\u0645\u064A\u0646\u062C\u0648", "\u062E\u0627\u0631\u062C\u064A"];
+  var NO_HALL = "\u0628\u062F\u0648\u0646 \u0642\u0627\u0639\u0629";
+  var HALLS = ["\u0631\u0627\u0633\u062A\u0643", "\u0631\u0648\u064A\u0627\u0644", "\u0633\u0627\u0646\u062A\u0648\u0631\u064A\u0646\u064A", "\u0643\u062A\u0628 \u0643\u062A\u0627\u0628", "\u0641\u0644\u0627\u0645\u064A\u0646\u062C\u0648", "\u062E\u0627\u0631\u062C\u064A", NO_HALL];
   var PRIVATE_PKG_PRICES = {
     "\u0633\u064A\u0634\u0646 \u0641\u0642\u0637": 3e3,
     "\u0628\u0627\u0643\u062F\u062C \u0661": 4e3,
@@ -14242,8 +14243,11 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     return pkg.indexOf("Full Day") !== -1;
   }
   var IBRAHIM_HALL_FROM = "2026-12-02";
+  function isSessionOnly(pkg) {
+    return pkg.toLowerCase().indexOf("session only") === 0;
+  }
   function ibrahimHallFee(b) {
-    return b.shooter === "\u0627\u0628\u0631\u0627\u0647\u064A\u0645" && !!b.hall && b.private !== true && b.date >= IBRAHIM_HALL_FROM;
+    return b.shooter === "\u0627\u0628\u0631\u0627\u0647\u064A\u0645" && b.shot && !!b.hall && b.hall !== NO_HALL && !isSessionOnly(b.pkg) && b.private !== true && b.date >= IBRAHIM_HALL_FROM;
   }
   function deductionsFor(b, r) {
     if (b.free) return { fathy: 0, hall: 0, printing: 0, flash: 0, equip: 0, photog: 0 };
@@ -14257,7 +14261,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     }
     return {
       fathy: r.fathy,
-      hall: b.shooter === "\u0642\u0627\u0639\u0629" || ibrahimHallFee(b) ? r.hallShoot : 0,
+      hall: b.shooter === "\u0642\u0627\u0639\u0629" && b.hall !== NO_HALL || ibrahimHallFee(b) ? r.hallShoot : 0,
       printing: r.printing,
       flash: r.flash,
       equip: isFullDay(b.pkg) && b.shooter !== "\u0627\u0628\u0631\u0627\u0647\u064A\u0645" ? r.equip : 0,
@@ -14323,7 +14327,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     const p = waPhone(b.phone);
     if (!p) return "";
     const rem = remainingOf(b);
-    const msg = "\u0623/ " + (b.client || "\u0641\u0646\u062F\u0645") + "\u060C \u0645\u0633\u0627\u0621 \u0627\u0644\u062E\u064A\u0631 \u0645\u0646 iBrahiim Photography.\n\u062A\u0630\u0643\u064A\u0631 \u0628\u0627\u0644\u0628\u0627\u0642\u064A \u0639\u0644\u0649 \u062D\u062C\u0632 " + b.pkg + " \u064A\u0648\u0645 " + fmtDateAr(b.date) + (b.hall ? " \u0641\u064A " + b.hall : "") + ": " + fmt(rem) + " \u062C.\u0645.\n\u0634\u0643\u0631\u064B\u0627 \u0644\u064A\u0643.";
+    const msg = "\u0623/ " + (b.client || "\u0641\u0646\u062F\u0645") + "\u060C \u0645\u0633\u0627\u0621 \u0627\u0644\u062E\u064A\u0631 \u0645\u0646 iBrahiim Photography.\n\u062A\u0630\u0643\u064A\u0631 \u0628\u0627\u0644\u0628\u0627\u0642\u064A \u0639\u0644\u0649 \u062D\u062C\u0632 " + b.pkg + " \u064A\u0648\u0645 " + fmtDateAr(b.date) + (b.hall && b.hall !== NO_HALL ? " \u0641\u064A " + b.hall : "") + ": " + fmt(rem) + " \u062C.\u0645.\n\u0634\u0643\u0631\u064B\u0627 \u0644\u064A\u0643.";
     return "https://wa.me/" + p + "?text=" + encodeURIComponent(msg);
   }
   function fmtDateAr(date) {
@@ -15466,7 +15470,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     const rows = [
       ["\u0627\u0644\u0639\u0645\u064A\u0644", b.client || "\u2014"],
       ["\u0627\u0644\u062A\u0627\u0631\u064A\u062E", fmtDateAr(b.date)],
-      ...b.hall ? [["\u0627\u0644\u0642\u0627\u0639\u0629", b.hall]] : [],
+      ...b.hall && b.hall !== NO_HALL ? [["\u0627\u0644\u0642\u0627\u0639\u0629", b.hall]] : [],
       ["\u0627\u0644\u0628\u0627\u0643\u062F\u062C", b.pkg],
       ["\u0627\u0644\u0633\u0639\u0631", fmt(b.price) + " \u062C.\u0645"],
       ["\u0627\u0644\u0645\u062F\u0641\u0648\u0639", fmt(b.dep) + " \u062C.\u0645"],
@@ -15500,7 +15504,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
     return c.toDataURL("image/png");
   }
   function receiptText(b) {
-    return "\u0625\u064A\u0635\u0627\u0644 \u062D\u062C\u0632 \u2014 iBrahiim Photography\n\u0627\u0644\u0639\u0645\u064A\u0644: " + (b.client || "\u2014") + "\n\u0627\u0644\u062A\u0627\u0631\u064A\u062E: " + fmtDateAr(b.date) + "\n" + (b.hall ? "\u0627\u0644\u0642\u0627\u0639\u0629: " + b.hall + "\n" : "") + "\u0627\u0644\u0628\u0627\u0643\u062F\u062C: " + b.pkg + "\n\u0627\u0644\u0633\u0639\u0631: " + fmt(b.price) + " \u062C.\u0645\n\u0627\u0644\u0645\u062F\u0641\u0648\u0639: " + fmt(b.dep) + " \u062C.\u0645\n\u0627\u0644\u0628\u0627\u0642\u064A: " + fmt(remainingOf(b)) + " \u062C.\u0645\n\u0627\u0644\u062A\u0633\u0644\u064A\u0645 \u0627\u0644\u0645\u062A\u0648\u0642\u0639: " + fmtDateAr(deliveryDate(b)) + "\n\u0634\u0643\u0631\u064B\u0627 \u0644\u062A\u0639\u0627\u0645\u0644\u0643\u0645 \u0645\u0639\u0646\u0627";
+    return "\u0625\u064A\u0635\u0627\u0644 \u062D\u062C\u0632 \u2014 iBrahiim Photography\n\u0627\u0644\u0639\u0645\u064A\u0644: " + (b.client || "\u2014") + "\n\u0627\u0644\u062A\u0627\u0631\u064A\u062E: " + fmtDateAr(b.date) + "\n" + (b.hall && b.hall !== NO_HALL ? "\u0627\u0644\u0642\u0627\u0639\u0629: " + b.hall + "\n" : "") + "\u0627\u0644\u0628\u0627\u0643\u062F\u062C: " + b.pkg + "\n\u0627\u0644\u0633\u0639\u0631: " + fmt(b.price) + " \u062C.\u0645\n\u0627\u0644\u0645\u062F\u0641\u0648\u0639: " + fmt(b.dep) + " \u062C.\u0645\n\u0627\u0644\u0628\u0627\u0642\u064A: " + fmt(remainingOf(b)) + " \u062C.\u0645\n\u0627\u0644\u062A\u0633\u0644\u064A\u0645 \u0627\u0644\u0645\u062A\u0648\u0642\u0639: " + fmtDateAr(deliveryDate(b)) + "\n\u0634\u0643\u0631\u064B\u0627 \u0644\u062A\u0639\u0627\u0645\u0644\u0643\u0645 \u0645\u0639\u0646\u0627";
   }
   function ReceiptPanel({ b, onClose }) {
     const [img, setImg] = useState("");
@@ -15793,7 +15797,7 @@ ${String(e6)}`), new Response(r, { status: 500, headers: { "Content-Type": "text
       set({ pkg, price: price !== void 0 ? price : b.price });
     };
     const pickHall = (hall) => {
-      const shooter = hall === "\u062E\u0627\u0631\u062C\u064A" ? b.shooter === "\u0642\u0627\u0639\u0629" ? "\u0627\u0628\u0631\u0627\u0647\u064A\u0645" : b.shooter : b.shooter === "\u0627\u0628\u0631\u0627\u0647\u064A\u0645" || b.shooter === "\u0628\u062F\u0648\u0646" ? "\u0642\u0627\u0639\u0629" : b.shooter;
+      const shooter = hall === "\u062E\u0627\u0631\u062C\u064A" || hall === NO_HALL ? b.shooter === "\u0642\u0627\u0639\u0629" ? "\u0627\u0628\u0631\u0627\u0647\u064A\u0645" : b.shooter : b.shooter === "\u0627\u0628\u0631\u0627\u0647\u064A\u0645" || b.shooter === "\u0628\u062F\u0648\u0646" ? "\u0642\u0627\u0639\u0629" : b.shooter;
       set({ hall, shooter });
     };
     return /* @__PURE__ */ jsxs("div", { className: "vs-form", children: [
